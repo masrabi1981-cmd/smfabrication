@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SM FABRICATION - Full Business & Personal ERP</title>
+  <style>
+    :root {
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { font-size: 11.5px; opacity: 0.9; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-light:hover { background: rgba(255,255,255,0.28); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      overflow-x: auto;
+      padding: 0 14px;
+      gap: 4px;
+      position: sticky;
+      top: 62px;
+      z-index: 90;
+    }
+    .nav-tab {
+      padding: 12px 15px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      border: none;
+      background: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    /* Main Container */
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 14px 60px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .text-green { color: var(--success) !important; }
+    .text-red { color: var(--danger) !important; }
+    .text-amber { color: var(--warning) !important; }
+    .text-blue { color: var(--accent) !important; }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12px; text-transform: uppercase; }
+    tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #e0f2fe; color: #075985; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    /* Client Grouped Cards (Engineer Multi-Site View) */
+    .client-group {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .client-group-header {
+      padding: 14px 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+    }
+    .client-group.open .client-group-header {
+      border-bottom-color: var(--border);
+      background: #f0fdf4;
+    }
+    .client-info h3 { font-size: 15.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .client-info p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .client-totals { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .client-stat { text-align: right; }
+    .client-stat span { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .client-stat strong { font-size: 14px; }
+    .client-sites-body { display: none; padding: 14px 16px; background: #fff; }
+    .client-group.open .client-sites-body { display: block; }
+    .site-subcard {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfcfd;
+    }
+    .site-subcard:last-child { margin-bottom: 0; }
+
+    /* Forms & Modals */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Search Bar */
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 260px;
+      max-width: 100%;
+      font-size: 13px;
+    }
+
+    /* Print A4 Invoice Styling */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        padding: 15mm;
+        color: #000;
+      }
+      .no-print { display: none !important; }
+    }
+    .inv-box { border: 2px solid #0f172a; padding: 18px; max-width: 800px; margin: 0 auto; }
+    .inv-head { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 14px; }
+    .inv-title { font-size: 22px; font-weight: 800; color: #065f46; }
+    .inv-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    .inv-table th, .inv-table td { border: 1px solid #334155; padding: 7px 9px; font-size: 12.5px; }
+    .inv-table th { background: #f1f5f9; }
+    .inv-totals { width: 280px; margin-left: auto; border-collapse: collapse; }
+    .inv-totals td { border: 1px solid #334155; padding: 6px 9px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">
+    <h1 id="hdrCompany">SM FABRICATION</h1>
+    <p id="hdrTagline">Shed Work, Grill, Rolling Shutter, Compound Gate & Structural Steel Works | Melapalayam, Tirunelveli - 627005</p>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-light" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    <button class="btn btn-light" onclick="exportJSON()">Export Full Backup</button>
+    <button class="btn btn-light" onclick="resetToPreloaded()">Reset Preloaded Data</button>
+  </div>
+</div>
+
+<div class="nav-tabs no-print">
+  <button class="nav-tab active" onclick="switchTab('dashboard', this)">Dashboard & Summary</button>
+  <button class="nav-tab" onclick="switchTab('clients', this)">Clients & Engineers (Multi-Site)</button>
+  <button class="nav-tab" onclick="switchTab('bills', this)">Client Bills & A4 PDF</button>
+  <button class="nav-tab" onclick="switchTab('purchases', this)">Purchases & Stock</button>
+  <button class="nav-tab" onclick="switchTab('workers', this)">Workers & Contract Labor</button>
+  <button class="nav-tab" onclick="switchTab('expenses', this)">Business & Personal Expenses</button>
+  <button class="nav-tab" onclick="switchTab('rotations', this)">Loans & Rotations</button>
+  <button class="nav-tab" onclick="switchTab('calculator', this)">Steel Weight & Model Calc</button>
+</div>
+
+<div class="container no-print">
+
+  <!-- 1. DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div class="kpi-grid" id="dashKpis"></div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Engineer / Client Pending Balances</span>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('clients', document.querySelectorAll('.nav-tab')[1])">View All Sites</button>
+        </div>
+        <div class="table-wrap" id="dashClientSummary"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Supplier Credit Dues (Pending)</span>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('purchases', document.querySelectorAll('.nav-tab')[3])">Manage Purchases</button>
+        </div>
+        <div class="table-wrap" id="dashSupplierDues"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Business vs Personal Expense Breakdown</span>
+      </div>
+      <div class="kpi-grid" id="dashExpenseSplit" style="margin-bottom:0;"></div>
+    </div>
+  </div>
+
+  <!-- 2. CLIENTS & ENGINEERS (MULTI-SITE GROUPED VIEW) -->
+  <div id="tab-clients" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-title">Clients, Engineers & Multi-Site Ledgers</span>
+          <p style="font-size:12px; color:var(--muted); margin-top:2px;">Click any Engineer or Client card to expand all their sites, advances, material costs, labor costs, and bills.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="clientSearch" class="search-input" placeholder="Search client, engineer, or site..." oninput="renderClients()" />
+          <button class="btn btn-primary" onclick="openAddClientModal()">+ Add Client / Engineer</button>
+          <button class="btn btn-accent" onclick="openAddSiteModal()">+ Add New Site</button>
+        </div>
+      </div>
+      <div id="clientsGroupedList"></div>
+    </div>
+  </div>
+
+  <!-- 3. CLIENT BILLS & A4 PDF -->
+  <div id="tab-bills" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Client Invoices & Final Delivery Bills</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="billSearch" class="search-input" placeholder="Search Bill No, Client, or Site..." oninput="renderBills()" />
+          <button class="btn btn-primary" onclick="openNewBillModal()">+ Create New Bill</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="billsTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- 4. PURCHASES & STOCK -->
+  <div id="tab-purchases" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Material Purchases & Supplier Accounts</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="purStatusFilter" onchange="renderPurchases()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1;">
+            <option value="ALL">All Purchases</option>
+            <option value="Credit">Credit Pending Only</option>
+            <option value="Paid">Paid Only</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddPurchaseModal()">+ Add Material Purchase</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="purchasesTableWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Workshop Stock Allocations to Sites</span>
+        <button class="btn btn-accent btn-sm" onclick="openAddStockAllocModal()">+ Allocate Stock to Site</button>
+      </div>
+      <div class="table-wrap" id="stockAllocTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- 5. WORKERS & CONTRACT LABOR -->
+  <div id="tab-workers" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Regular Workshop Staff (Attendance, Wages & Advances)</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="openAddAttendanceModal()">+ Mark Attendance</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddWageModal()">+ Record Wage / Advance</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="regularWorkersWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Fixed Contract & Outside Daily Labor</span>
+        <button class="btn btn-primary btn-sm" onclick="openAddContractModal()">+ Add Outside / Contract Labor</button>
+      </div>
+      <div class="table-wrap" id="contractLaborWrap"></div>
+    </div>
+  </div>
+
+  <!-- 6. BUSINESS & PERSONAL EXPENSES -->
+  <div id="tab-expenses" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Business & Personal / Family Expenses Ledger</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="expTypeFilter" onchange="renderExpenses()" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1;">
+            <option value="ALL">All Expenses (Business + Personal)</option>
+            <option value="BUSINESS">Business Expenses Only</option>
+            <option value="PERSONAL">Personal & Family Expenses Only</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddExpenseModal()">+ Add Expense</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="expensesTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- 7. LOANS & ROTATIONS -->
+  <div id="tab-rotations" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Hand Loans, Rotations & Interest Ledger</span>
+        <button class="btn btn-primary" onclick="openAddRotationModal()">+ Add Rotation / Loan Entry</button>
+      </div>
+      <div class="table-wrap" id="rotationsTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- 8. STEEL WEIGHT & CUSTOM MODEL CALCULATOR -->
+  <div id="tab-calculator" class="section">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-title">Custom Steel Weight & Fabrication Rate Calculator</span>
+          <p style="font-size:12px; color:var(--muted); margin-top:2px;">Calculate weight per length/piece for MS Pipes, Angles, Flats, Rods, Sheets, and custom fabrication models.</p>
+        </div>
+        <button class="btn btn-primary" onclick="addCalcRow()">+ Add Item Row</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Material / Custom Model</th>
+              <th>Unit Weight (Kg/ft or Kg/pc)</th>
+              <th>Length / Qty</th>
+              <th>Total Weight (Kg)</th>
+              <th>Rate per Kg (Rs.)</th>
+              <th class="num">Total Amount (Rs.)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+          <tfoot>
+            <tr style="background:#f0fdf4; font-weight:800;">
+              <td colspan="3">GRAND TOTAL</td>
+              <td id="calcTotalKg">0.00 Kg</td>
+              <td>-</td>
+              <td class="num" id="calcTotalAmt">Rs. 0.00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRINTABLE A4 AREA -->
+<div id="printArea"></div>
+
+<!-- UNIVERSAL MODAL -->
+<div id="appModalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle" style="font-size:16px; font-weight:700; color:var(--primary-dark);">Modal</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// Clean English Translation Helper for Legacy Tamil Strings in Backup
+function cleanEnglish(str) {
+  if (!str) return '';
+  const map = {
+    'மேலத்தெரு & பங்களாப்பா நகர்': 'Melatheru & Bangalappa Nagar',
+    'மேலத்தெரு': 'Melatheru',
+    'பங்களாப்பா நகர்': 'Bangalappa Nagar',
+    'மாட்டு சந்தை': 'Cattle Market (Mattu Santhai)',
+    'கணேஷ்': 'Ganesh',
+    'பெட்ரோல்': 'Petrol',
+    'பேலன்ஸ்': 'Balance',
+    'டுடே': 'Today',
+    'ஜங்ஷன்': 'Junction',
+    'லைபெர்ஸ்': 'Labors',
+    'பொருள்': 'Material',
+    'டோடல்': 'Total'
+  };
+  let out = String(str);
+  for (const [k, v] of Object.entries(map)) {
+    out = out.split(k).join(v);
+  }
+  return out;
+}
+
+const PRELOADED_BACKUP = {
+  "profile": {
+    "name": "SM FABRICATION",
+    "owner": "Rabiyudheen",
+    "phone": "7603800195",
+    "email": "mas.rabi1981@gmail.com",
+    "tagline": "Shed Work, Grill, Rolling Shutter, Compound Gate & Structural Steel Works",
+    "address": "Nethaji Road, Al Ameen Nagar, Melapalayam, Tirunelveli - 627005"
+  },
+  "settings": {
+    "openingBalance": -102491,
+    "openingNote": "Adjusted to Actual Cash (Rs. 10,000)"
+  },
+  "clients": [
+    { "id": "c_1795707685266", "name": "Raj kumar sir", "role": "Direct House / Shop Owner", "phone": "", "address": "NGO COLONY" },
+    { "id": "c_1795709218359", "name": "Rhaman Auto", "role": "Direct House / Shop Owner", "phone": "", "address": "Melapalayam" },
+    { "id": "c_1795709553643", "name": "Shajahan Gate", "role": "Direct House / Shop Owner", "phone": "", "address": "Melapalayam" },
+    { "id": "c_1795715503888", "name": "Er. Tamil Alagan", "role": "Engineer / Builder (Multi-Site)", "phone": "+917708702594", "address": "Tirunelveli" },
+    { "id": "c_1795883463194", "name": "Nagoor Meeran", "role": "Engineer / Builder (Multi-Site)", "phone": "9944034445", "address": "Palayamkottai" },
+    { "id": "c_1796201636645", "name": "JEHOVAH BUILDER", "role": "Builder / Developer (Multi-Site)", "phone": "", "address": "Anbu Nagar, Tirunelveli" },
+    { "id": "c_1796207335958", "name": "Bagdad Siddiq", "role": "Engineer / Builder (Multi-Site)", "phone": "7397551987", "address": "Melapalayam" },
+    { "id": "c_1796289705450", "name": "Manikandan Sir", "role": "Engineer / Builder (Multi-Site)", "phone": "+917904886766", "address": "" },
+    { "id": "c_1796299014345", "name": "Arasan interior and Exterior work", "role": "Engineer / Builder (Multi-Site)", "phone": "+919043859663", "address": "Melapalayam" },
+    { "id": "c_1796634572585", "name": "Thowfeeq", "role": "Engineer / Builder (Multi-Site)", "phone": "+919025124462", "address": "Melapalayam" },
+    { "id": "c_1796735628549", "name": "Acappa (Site 1)", "role": "Direct House / Shop Owner", "phone": "", "address": "" },
+    { "id": "c_1796739102889", "name": "Jainudeen", "role": "Direct House / Shop Owner", "phone": "", "address": "" },
+    { "id": "c_1796739119307", "name": "Acappa", "role": "Direct House / Shop Owner", "phone": "", "address": "" },
+    { "id": "c_1796810448848", "name": "Er.Bala Murugan sir", "role": "Engineer / Builder (Multi-Site)", "phone": "+919865109136", "address": "" },
+    { "id": "c_1797083689439", "name": "Mohamed Ali", "role": "Direct House / Shop Owner", "phone": "+91 99443 03902", "address": "Melapalayam" }
+  ],
+  "sites": [
+    { "id": "s_1797083799910", "clientId": "c_1797083689439", "name": "Melapalayam", "workDesc": "WELDMESH", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 27000, "advancePaid": 15000, "date": "2026-12-12", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-12","amount":15000,"modeNote":"GPay"}] },
+    { "id": "s_1796815720106", "clientId": "c_1795715503888", "name": "Jeba Garden (Pergola)", "workDesc": "Pergola Work", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 40000, "advancePaid": 15000, "date": "2026-12-09", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-09","amount":15000,"modeNote":"Cash"}] },
+    { "id": "s_1796739528100", "clientId": "c_1796739102889", "name": "Akbar street, Melapalayam", "workDesc": "Shed Work (Sq.ft)", "dimension": "95*4", "totalSqft": 380, "sqftRate": 100, "estimateAmount": 38000, "advancePaid": 20000, "date": "2026-12-08", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-08","amount":20000,"modeNote":"Initial Advance"}] },
+    { "id": "s_1796739477872", "clientId": "c_1796739119307", "name": "Melapalayam", "workDesc": "Shed Work (Sq.ft)", "dimension": "12*10", "totalSqft": 152, "sqftRate": 125, "estimateAmount": 19000, "advancePaid": 7000, "date": "2026-12-08", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-08","amount":7000,"modeNote":"Initial Advance"}] },
+    { "id": "s_1796635364761", "clientId": "c_1796634572585", "name": "Melatheru & Bangalappa Nagar", "workDesc": "Sheet Door", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 25000, "advancePaid": 0, "date": "2026-12-07", "status": "Ongoing", "paymentHistory": [] },
+    { "id": "s_1796299173618", "clientId": "c_1796299014345", "name": "Vallalar Nagar / KTC Nagar", "workDesc": "Safety Door / Stair Railing", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 50000, "advancePaid": 5000, "date": "2026-12-03", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-08","amount":5000,"modeNote":"GPay"}] },
+    { "id": "s_1796289850886", "clientId": "c_1796289705450", "name": "Melapalayam / Cattle Market", "workDesc": "Shed work (70' x 29')", "dimension": "70*29", "totalSqft": 2000, "sqftRate": 122.5, "estimateAmount": 245000, "advancePaid": 100000, "date": "2026-12-03", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-05","amount":100000,"modeNote":"Bank Transfer"}] },
+    { "id": "s_1796289059075", "clientId": "c_1796201636645", "name": "New Colony", "workDesc": "Cloth Stand", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 1500, "advancePaid": 0, "date": "2026-12-03", "status": "Ongoing", "paymentHistory": [] },
+    { "id": "s_1796207468014", "clientId": "c_1796207335958", "name": "NSK Junction Site", "workDesc": "Balcony", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 35000, "advancePaid": 20000, "date": "2026-12-02", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-02","amount":20000,"modeNote":"Paid 15000+5000 (Old)"}] },
+    { "id": "s_1796201759885", "clientId": "c_1796201636645", "name": "Ramalingam Nagar", "workDesc": "Compound Railing", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 18850, "advancePaid": 0, "date": "2026-12-02", "status": "Ongoing", "paymentHistory": [] },
+    { "id": "s_1796139053791", "clientId": "c_1795715503888", "name": "Jeba Garden (Staircase & Grill)", "workDesc": "Staircase, Open Grill & Safety Door", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 45000, "advancePaid": 15500, "date": "2026-12-01", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-01","amount":15500,"modeNote":"IMPS"}] },
+    { "id": "s_1796062381415", "clientId": "c_1795715503888", "name": "KTC Nagar", "workDesc": "Top Roof Coil Sheet", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 4500, "advancePaid": 4500, "date": "2026-11-30", "status": "Ongoing", "paymentHistory": [{"date":"2026-12-01","amount":4500,"modeNote":"IMPS"}] },
+    { "id": "s_1795878716530", "clientId": "c_1795715503888", "name": "Opening Balance / Old Sites Pending", "workDesc": "Opening Balance / Old Sites Pending", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 64000, "advancePaid": 18000, "date": "2026-11-28", "status": "Ongoing", "paymentHistory": [{"date":"2026-11-28","amount":8000,"modeNote":"IMPS"},{"date":"2026-12-05","amount":10000,"modeNote":"IMPS"}] },
+    { "id": "s_1795709593945", "clientId": "c_1795709553643", "name": "Thikka Street / Melapalayam", "workDesc": "Compound Gate", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 18000, "advancePaid": 19260, "date": "2026-11-24", "status": "Ongoing", "paymentHistory": [{"date":"2026-11-24","amount":8000,"modeNote":"Initial Advance"},{"date":"2026-11-30","amount":11260,"modeNote":"Cash"}] },
+    { "id": "s_1795709263496", "clientId": "c_1795709218359", "name": "Melapalayam", "workDesc": "GP Weld Mesh", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 30000, "advancePaid": 15000, "date": "2026-11-23", "status": "Ongoing", "paymentHistory": [{"date":"2026-11-23","amount":15000,"modeNote":"Initial Advance"}] },
+    { "id": "s_1795707765618", "clientId": "c_1795707685266", "name": "NGO COLONY", "workDesc": "Shed Work", "dimension": "", "totalSqft": 0, "sqftRate": 0, "estimateAmount": 590000, "advancePaid": 350000, "date": "2026-11-05", "status": "Ongoing", "paymentHistory": [{"date":"2026-11-05","amount":350000,"modeNote":"Initial Advance"}] }
+  ],
+  "bills": [
+    {
+      "id": "b_1797070099670", "billNo": "SM-110", "type": "FINAL DELIVERY BILL", "clientId": "c_1796739102889", "siteId": "s_1796739528100", "date": "2026-12-12", "paid": 20000, "paidMode": "GPay", "totalWeightKg": 0, "totalAmount": 89140,
+      "items": [
+        { "desc": "Side closing Cooling sheet", "unit": "Sq.ft", "qty": 336, "rate": 100, "amount": 33600 },
+        { "desc": "Top roofing sheet", "unit": "Sq.ft", "qty": 60, "rate": 130, "amount": 7800 },
+        { "desc": "Old Shed Fitting", "unit": "Nos", "qty": 1, "rate": 2500, "amount": 2500 },
+        { "desc": "Doors Alteration work", "unit": "Nos", "qty": 1, "rate": 1500, "amount": 1500 },
+        { "desc": "Roofing sheet", "unit": "Nos", "qty": 18, "rate": 2430, "amount": 43740 }
+      ]
+    },
+    {
+      "id": "b_1796910926441", "billNo": "SM-109", "type": "FINAL DELIVERY BILL", "clientId": "c_1796207335958", "siteId": "s_1796207468014", "date": "2026-12-10", "paid": 10000, "paidMode": "Cash", "totalWeightKg": 296.2, "totalAmount": 43878,
+      "items": [
+        { "desc": "BALCONY", "unit": "Kg", "qty": 264.8, "rate": 130, "amount": 34424 },
+        { "desc": "Open Grill", "unit": "Kg", "qty": 31.4, "rate": 110, "amount": 3454 },
+        { "desc": "Site Fitting Labour", "unit": "Nos", "qty": 4, "rate": 1500, "amount": 6000 }
+      ]
+    },
+    {
+      "id": "b_1796909855339", "billNo": "SM-108", "type": "FINAL DELIVERY BILL", "clientId": "c_1796634572585", "siteId": "s_1796635364761", "date": "2026-12-10", "paid": 10000, "paidMode": "", "totalWeightKg": 249.05, "totalAmount": 32223.5,
+      "items": [
+        { "desc": "Transport", "unit": "Nos", "qty": 1, "rate": 500, "amount": 500 },
+        { "desc": "Sheet Door (Melatheru)", "unit": "Kg", "qty": 163.65, "rate": 130, "amount": 21274.5 },
+        { "desc": "Ventilator", "unit": "Kg", "qty": 14.8, "rate": 110, "amount": 1628 },
+        { "desc": "Sheet Door (Bangalappa Nagar)", "unit": "Kg", "qty": 52.75, "rate": 130, "amount": 6857.5 },
+        { "desc": "Outer steps", "unit": "Kg", "qty": 17.85, "rate": 110, "amount": 1963.5 }
+      ]
+    },
+    {
+      "id": "b_1796814695139", "billNo": "SM-107", "type": "FINAL DELIVERY BILL", "clientId": "c_1796299014345", "siteId": "s_1796299173618", "date": "2026-12-10", "paid": 10000, "paidMode": "", "totalWeightKg": 132.2, "totalAmount": 48714,
+      "items": [
+        { "desc": "Safety door & Cylinder box", "unit": "Kg", "qty": 132.2, "rate": 120, "amount": 15864 },
+        { "desc": "Handrail", "unit": "Running Ft", "qty": 45, "rate": 650, "amount": 29250 },
+        { "desc": "Site Fitting Labours", "unit": "Nos", "qty": 3, "rate": 1200, "amount": 3600 }
+      ]
+    },
+    {
+      "id": "b_1796745457225", "billNo": "SM-106", "type": "FINAL DELIVERY BILL", "clientId": "c_1796739119307", "siteId": "s_1796739477872", "date": "2026-12-08", "paid": 12000, "paidMode": "", "totalWeightKg": 0, "totalAmount": 19000,
+      "items": [
+        { "desc": "Shed work", "unit": "Sq.ft", "qty": 152, "rate": 125, "amount": 19000 }
+      ]
+    },
+    {
+      "id": "b_1796302511201", "billNo": "SM-105", "type": "FINAL DELIVERY BILL", "clientId": "c_1796201636645", "siteId": "s_1796201759885", "date": "2026-12-03", "paid": 15000, "paidMode": "NEFT", "totalWeightKg": 138.2, "totalAmount": 20666,
+      "items": [
+        { "desc": "Compound Railing", "unit": "Kg", "qty": 138.2, "rate": 130, "amount": 17966 },
+        { "desc": "Site Fitting Labours", "unit": "Nos", "qty": 2, "rate": 1200, "amount": 2400 },
+        { "desc": "Machines Rent", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300 }
+      ]
+    },
+    {
+      "id": "b_1796289362844", "billNo": "SM-104", "type": "FINAL DELIVERY BILL", "clientId": "c_1796201636645", "siteId": "s_1796289059075", "date": "2026-12-03", "paid": 2000, "paidMode": "NEFT", "totalWeightKg": 0, "totalAmount": 2000,
+      "items": [
+        { "desc": "Cloth Stand with Fitting", "unit": "Nos", "qty": 2, "rate": 1000, "amount": 2000 }
+      ]
+    },
+    {
+      "id": "b_1796139988327", "billNo": "SM-103", "type": "FINAL DELIVERY BILL", "clientId": "c_1795715503888", "siteId": "s_1796062381415", "date": "2026-12-01", "paid": 0, "paidMode": "", "totalWeightKg": 0, "totalAmount": 4500,
+      "items": [
+        { "desc": "Roofing coil sheet", "unit": "Nos", "qty": 1, "rate": 4500, "amount": 4500 }
+      ]
+    },
+    {
+      "id": "b_1796034360487", "billNo": "SM-102", "type": "FINAL DELIVERY BILL", "clientId": "c_1795709553643", "siteId": "s_1795709593945", "date": "2026-11-30", "paid": 0, "paidMode": "", "totalWeightKg": 108, "totalAmount": 19260,
+      "items": [
+        { "desc": "Handle & Half Ball", "unit": "Nos", "qty": 1, "rate": 800, "amount": 800 },
+        { "desc": "Petrol / Auto / Transport - Kaja bhai", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300 },
+        { "desc": "Site Fitting Labours", "unit": "Nos", "qty": 1, "rate": 3000, "amount": 3000 },
+        { "desc": "PIPE GATE", "unit": "Kg", "qty": 104, "rate": 130, "amount": 13520 },
+        { "desc": "Laser design", "unit": "Sq.ft", "qty": 8, "rate": 170, "amount": 1360 },
+        { "desc": "12MM Square Rod", "unit": "Kg", "qty": 4, "rate": 70, "amount": 280 }
+      ]
+    },
+    {
+      "id": "b_1795798882286", "billNo": "SM-101", "type": "FINAL DELIVERY BILL", "clientId": "c_1795709218359", "siteId": "s_1795709263496", "date": "2026-11-27", "paid": 15000, "paidMode": "", "totalWeightKg": 0, "totalAmount": 30000,
+      "items": [
+        { "desc": "WELDMESH frame work", "unit": "Nos", "qty": 1, "rate": 30000, "amount": 30000 }
+      ]
+    }
+  ],
+  "purchases": [
+    { "id": "pur_1797068868295", "supplier": "Red sea", "date": "2026-12-12", "siteId": "s_1796739528100", "status": "Credit", "totalWeightKg": 0, "totalAmount": 2430, "items": [{"name":"Roofing sheet","unit":"Running Ft","qty":18,"rate":135,"amount":2430}] },
+    { "id": "pur_1796970404473", "supplier": "Red sea", "date": "2026-12-11", "siteId": "s_1796815720106", "status": "Credit", "totalWeightKg": 120, "totalAmount": 9360, "items": [{"name":"MS Pipe 3x1.5","unit":"Kg","qty":120,"rate":78,"amount":9360}] },
+    { "id": "pur_1796970354862", "supplier": "Red sea", "date": "2026-12-11", "siteId": "s_1796289850886", "status": "Credit", "totalWeightKg": 24, "totalAmount": 1752, "items": [{"name":"MS 2\" Round Pipe 18G","unit":"Kg","qty":24,"rate":73,"amount":1752}] },
+    { "id": "pur_1796741260537", "supplier": "VVM Roofing sheet", "date": "2026-12-08", "siteId": "s_1796739528100", "status": "Paid", "totalWeightKg": 0, "totalAmount": 13000, "items": [{"name":"Roofing sheet 4ft","unit":"Running Ft","qty":104,"rate":125,"amount":13000}] },
+    { "id": "pur_1796740112177", "supplier": "Jumana", "date": "2026-12-08", "siteId": "s_1796739477872", "status": "Paid", "totalWeightKg": 0, "totalAmount": 6624, "items": [{"name":"Roofing sheet","unit":"Running Ft","qty":48,"rate":138,"amount":6624}] },
+    { "id": "pur_1796724249102", "supplier": "Red sea", "date": "2026-12-08", "siteId": "STOCK", "status": "Credit", "totalWeightKg": 270, "totalAmount": 20622, "items": [{"name":"MS Pipe 1.5x1.5 (153kg), GP 1x1 (33kg), Flat & Angle","unit":"Kg","qty":270,"rate":76.38,"amount":20622}] },
+    { "id": "pur_1796635784555", "supplier": "Maharaja metal", "date": "2026-12-07", "siteId": "STOCK", "status": "Paid", "totalWeightKg": 48, "totalAmount": 5040, "items": [{"name":"CR Sheet","unit":"Kg","qty":48,"rate":105,"amount":5040}] },
+    { "id": "pur_1796532336883", "supplier": "Kani", "date": "2026-12-06", "siteId": "STOCK", "status": "Paid", "totalWeightKg": 56, "totalAmount": 4284, "items": [{"name":"MS Pipe 3x1.5 & 1x1 Pipe","unit":"Kg","qty":56,"rate":76.5,"amount":4284}] },
+    { "id": "pur_1796465465309", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "STOCK", "status": "Credit", "totalWeightKg": 177, "totalAmount": 12390, "items": [{"name":"35*6 Angle, 25*6 Angle, 25*6 Flat","unit":"Kg","qty":177,"rate":70,"amount":12390}] },
+    { "id": "pur_1796465314346", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "s_1796289850886", "status": "Credit", "totalWeightKg": 88, "totalAmount": 11422, "items": [{"name":"GI Pipe Round 3\" & MS Plate 8x8","unit":"Kg","qty":88,"rate":129.8,"amount":11422}] },
+    { "id": "pur_1796465086092", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "s_1796289850886", "status": "Credit", "totalWeightKg": 562, "totalAmount": 41026, "items": [{"name":"MS 2\" & 1.5\" Round Pipe","unit":"Kg","qty":562,"rate":73,"amount":41026}] },
+    { "id": "pur_1796299535934", "supplier": "Arasan interior", "date": "2026-12-03", "siteId": "STOCK", "status": "Credit", "totalWeightKg": 193.5, "totalAmount": 15029, "items": [{"name":"1x1, 2.5x1.5, 1.5x1.5 MS Pipes","unit":"Kg","qty":193.5,"rate":77.67,"amount":15029}] },
+    { "id": "pur_1796144003285", "supplier": "Red sea", "date": "2026-12-01", "siteId": "STOCK", "status": "Paid", "totalWeightKg": 235.1, "totalAmount": 18337.8, "items": [{"name":"MS Pipes Assorted","unit":"Kg","qty":235.1,"rate":78,"amount":18337.8}] },
+    { "id": "pur_1796030908347", "supplier": "Red sea", "date": "2026-11-28", "siteId": "STOCK", "status": "Paid", "totalWeightKg": 22, "totalAmount": 1716, "items": [{"name":"1x1 Pipe 5.5 Kgs","unit":"Kg","qty":22,"rate":78,"amount":1716}] },
+    { "id": "pur_1795867157243", "supplier": "Red sea", "date": "2026-11-28", "siteId": "STOCK", "status": "Paid", "totalWeightKg": 0, "totalAmount": 359, "items": [{"name":"BEST ARC Welding Rod (Shop Use)","unit":"Nos","qty":1,"rate":359,"amount":359}] },
+    { "id": "pur_1795864467974", "supplier": "Red sea", "date": "2026-11-28", "siteId": "s_1795709593945", "status": "Paid", "totalWeightKg": 68.4, "totalAmount": 5209.4, "items": [{"name":"GP Pipes Assorted","unit":"Kg","qty":68.4,"rate":76.16,"amount":5209.4}] },
+    { "id": "pur_1795864385662", "supplier": "Red sea", "date": "2026-11-28", "siteId": "s_1795709263496", "status": "Paid", "totalWeightKg": 85, "totalAmount": 8330, "items": [{"name":"GP Pipes 1.5x1.5, 2.5x1.5, 1x1","unit":"Kg","qty":85,"rate":98,"amount":8330}] },
+    { "id": "pur_1795851373925", "supplier": "Safi Traders", "date": "2026-11-28", "siteId": "s_1795709593945", "status": "Paid", "totalWeightKg": 0, "totalAmount": 1360, "items": [{"name":"MS Laser Cutting Design 2MM","unit":"Sq.ft","qty":8,"rate":170,"amount":1360}] },
+    { "id": "pur_1795790314341", "supplier": "Safi Traders", "date": "2026-11-23", "siteId": "s_1795709263496", "status": "Paid", "totalWeightKg": 0, "totalAmount": 6000, "items": [{"name":"GI 1*1 Weld Mesh","unit":"Nos","qty":1,"rate":6000,"amount":6000}] },
+    { "id": "pur_1795708469583", "supplier": "Safi Traders", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "totalWeightKg": 0, "totalAmount": 8500, "items": [{"name":"Plate","unit":"Nos","qty":1,"rate":8500,"amount":8500}] },
+    { "id": "pur_1795708430785", "supplier": "Jonson Hardware", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "totalWeightKg": 0, "totalAmount": 19000, "items": [{"name":"Bed Bolt & Plate","unit":"Nos","qty":1,"rate":19000,"amount":19000}] },
+    { "id": "pur_1795708180342", "supplier": "Senthur Traders", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "totalWeightKg": 735.5, "totalAmount": 64724, "items": [{"name":"SAIL I-BEAM","unit":"Kg","qty":735.5,"rate":88,"amount":64724}] },
+    { "id": "pur_1795708026734", "supplier": "Jayam Metal", "date": "2026-11-23", "siteId": "s_1795707765618", "status": "Paid", "totalWeightKg": 1446.5, "totalAmount": 135971, "items": [{"name":"TATA MS Pipes Assorted","unit":"Kg","qty":1446.5,"rate":94,"amount":135971}] }
+  ],
+  "stockAllocations": [
+    { "id": "sa_1796910823207", "date": "2026-12-10", "siteId": "s_1796207468014", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 250, "rate": 76, "amount": 19000 },
+    { "id": "sa_1796909601573", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "CR Sheet", "unit": "Kg", "qty": 32, "rate": 105, "amount": 3360 },
+    { "id": "sa_1796909490228", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "35*6 Angle", "unit": "Kg", "qty": 28, "rate": 73, "amount": 2044 },
+    { "id": "sa_1796909438766", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "25*6 Flat", "unit": "Kg", "qty": 28, "rate": 70, "amount": 1960 },
+    { "id": "sa_1796909421925", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "25*6 Flat", "unit": "Kg", "qty": 50, "rate": 75, "amount": 3750 },
+    { "id": "sa_1796909393392", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "CR Sheet", "unit": "Kg", "qty": 48, "rate": 105, "amount": 5040 },
+    { "id": "sa_1796883238596", "date": "2026-12-10", "siteId": "s_1796739528100", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 120, "rate": 78, "amount": 9360 },
+    { "id": "sa_1796814492550", "date": "2026-12-09", "siteId": "s_1796299173618", "itemName": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "qty": 112, "rate": 78, "amount": 8736 },
+    { "id": "sa_1796814450594", "date": "2026-12-09", "siteId": "s_1796299173618", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 132.2, "rate": 75, "amount": 9915 },
+    { "id": "sa_1796740184618", "date": "2026-12-08", "siteId": "s_1796739477872", "itemName": "MS Pipe 1.5x1.5", "unit": "Kg", "qty": 45, "rate": 78, "amount": 3510 },
+    { "id": "sa_1796302434904", "date": "2026-12-03", "siteId": "s_1796201759885", "itemName": "MS Pipe 1.5x0.75", "unit": "Kg", "qty": 52, "rate": 78, "amount": 4056 },
+    { "id": "sa_1796302343779", "date": "2026-12-03", "siteId": "s_1796201759885", "itemName": "MS Pipe 3x1.5", "unit": "Kg", "qty": 30, "rate": 78, "amount": 2340 },
+    { "id": "sa_1796138930527", "date": "2026-12-01", "siteId": "s_1796062381415", "itemName": "KTC Nagar Coil Sheet", "unit": "Nos", "qty": 1, "rate": 4500, "amount": 4500 }
+  ],
+  "workers": [
+    { "id": "w_1795708715958", "name": "Rasool", "phone": "8122402926", "dailyWage": 1200, "loanBalance": 0 },
+    { "id": "w_1796028836886", "name": "Arun", "phone": "8682894485", "dailyWage": 1400, "loanBalance": 4200 },
+    { "id": "wrk_1796975518338", "name": "Mydeen", "phone": "+919363290219", "dailyWage": 1200, "loanBalance": 10000 }
+  ],
+  "attendance": [
+    { "id": "att_1", "workerId": "w_1795708715958", "date": "2026-12-12", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Workshop" },
+    { "id": "att_2", "workerId": "w_1796028836886", "date": "2026-12-12", "status": "ABSENT", "siteId": "GENERAL", "workNote": "" },
+    { "id": "att_3", "workerId": "wrk_1796975518338", "date": "2026-12-12", "status": "PRESENT", "siteId": "s_1796207468014", "workNote": "Site Fitting work" },
+    { "id": "att_4", "workerId": "w_1795708715958", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Handrail & Door" },
+    { "id": "att_5", "workerId": "w_1796028836886", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Handrail & Door" },
+    { "id": "att_6", "workerId": "wrk_1796975518338", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Handrail & Door" }
+  ],
+  "wagePayments": [
+    { "id": "wp_1797083172921", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-12", "note": "Extra Advance (After Close)", "amount": 2000 },
+    { "id": "wp_1797083160610", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-12", "note": "Saturday Weekly Close", "amount": 3000 },
+    { "id": "wp_1797082986172", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-12", "note": "Full Salary Due Paid", "amount": 4700 },
+    { "id": "wp_1797082380448", "workerId": "wrk_1796975518338", "siteId": "GENERAL", "date": "2026-12-12", "note": "Full Salary Due Paid", "amount": 1900 },
+    { "id": "wp_1796997051803", "workerId": "wrk_1796975518338", "siteId": "s_1796299173618", "date": "2026-12-11", "note": "Evening Advance", "amount": 500 },
+    { "id": "wp_1796997032919", "workerId": "w_1796028836886", "siteId": "s_1796299173618", "date": "2026-12-09", "note": "Site Advance", "amount": 500 },
+    { "id": "wp_1796996794867", "workerId": "w_1795708715958", "siteId": "s_1796299173618", "date": "2026-12-09", "note": "Site Advance", "amount": 500 },
+    { "id": "wp_1796740416637", "workerId": "w_1796028836886", "siteId": "s_1796299173618", "date": "2026-12-08", "note": "Cylinder box Advance", "amount": 2500 },
+    { "id": "wp_1796478627409", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-05", "note": "Saturday Weekly Close", "amount": 3100 },
+    { "id": "wp_1796478170183", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-05", "note": "Saturday Weekly Close", "amount": 4700 }
+  ],
+  "contractLabor": [
+    { "id": "cl_1797068802985", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "", "siteName": "General Workshop", "work": "Baghdad NSK Junction Balcony Fitting", "agreedAmount": 1000, "paidAmount": 1000, "date": "2026-12-12" },
+    { "id": "cl_1797068743334", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "date": "2026-12-12" },
+    { "id": "cl_1797068733938", "laborType": "Outside Daily Labor", "name": "Helper1", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "date": "2026-12-12" },
+    { "id": "cl_1797068724695", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "date": "2026-12-12" },
+    { "id": "cl_1797068706870", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1500, "paidAmount": 1500, "date": "2026-12-12" },
+    { "id": "cl_1797068687290", "laborType": "Outside Daily Labor", "name": "Petter", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar Street", "work": "Outside Daily Wage", "agreedAmount": 1000, "paidAmount": 1000, "date": "2026-12-12" },
+    { "id": "cl_1797068676668", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar Street", "work": "Outside Daily Wage", "agreedAmount": 1300, "paidAmount": 1300, "date": "2026-12-12" },
+    { "id": "cl_1795708305120", "laborType": "Fixed Contract", "name": "Gopal", "siteId": "s_1795707765618", "siteName": "Raj kumar sir / NGO COLONY", "work": "Shed Work Contract", "agreedAmount": 70000, "paidAmount": 45300, "date": "2026-11-26" }
+  ],
+  "expenses": [
+    { "id": "exp_1797090742217", "date": "2026-12-12", "category": "Petrol / Auto / Transport", "siteId": "GENERAL", "shopName": "Kaja bhai", "note": "Transport", "amount": 1600 },
+    { "id": "exp_1796997241098", "date": "2026-12-11", "category": "Petrol & Food", "siteId": "s_1796299173618", "shopName": "", "note": "Site Food & Petrol", "amount": 500 },
+    { "id": "exp_1796951733411", "date": "2026-12-11", "category": "Home Food & Groceries", "siteId": "GENERAL", "shopName": "", "note": "Home Groceries", "amount": 1500 },
+    { "id": "exp_1796951720314", "date": "2026-12-10", "category": "Home EB Bill", "siteId": "GENERAL", "shopName": "", "note": "Electricity Bill", "amount": 1200 },
+    { "id": "exp_1796881841073", "date": "2026-12-10", "category": "Bolt Nut & Consumables", "siteId": "s_1796739528100", "shopName": "Jumana", "note": "Transport & Bolts (Credit)", "amount": 1500 },
+    { "id": "exp_1796832261144", "date": "2026-12-09", "category": "Chit / Seetu Payment", "siteId": "GENERAL", "shopName": "", "note": "5000 + 2000", "amount": 7000 },
+    { "id": "exp_1796808114027", "date": "2026-12-09", "category": "Tool Repair & Maintenance", "siteId": "s_1796299173618", "shopName": "Chemical shop", "note": "Logifix paste", "amount": 1000 },
+    { "id": "exp_1796808065108", "date": "2026-12-09", "category": "Tool Repair & Maintenance", "siteId": "GENERAL", "shopName": "Trt metal", "note": "Core bit", "amount": 700 },
+    { "id": "exp_1796745636576", "date": "2026-12-08", "category": "Other / Petty Cash", "siteId": "s_1796299173618", "shopName": "1 inch Face cup", "note": "Hardware item", "amount": 3600 },
+    { "id": "exp_1796569922716", "date": "2026-12-06", "category": "Personal / Family Expense", "siteId": "GENERAL", "shopName": "Gas bill & dress", "note": "Home Gas & Dress", "amount": 4000 },
+    { "id": "exp_1796532204240", "date": "2026-12-06", "category": "Personal / Family Expense", "siteId": "GENERAL", "shopName": "", "note": "Family Expense", "amount": 1500 },
+    { "id": "exp_1796478250266", "date": "2026-12-05", "category": "Client Material Bought", "siteId": "GENERAL", "shopName": "RK HARDWARE", "note": "Hardware items", "amount": 1750 },
+    { "id": "exp_1796477174097", "date": "2026-12-05", "category": "Welding / Grinding Consumables", "siteId": "GENERAL", "shopName": "Jumana HARDWARE", "note": "Welding consumables", "amount": 5000 },
+    { "id": "exp_1796463949076", "date": "2026-12-05", "category": "House Rent (Home)", "siteId": "GENERAL", "shopName": "", "note": "Home Rent", "amount": 8000 },
+    { "id": "exp_1796220086123", "date": "2026-12-02", "category": "Jewel Loan / Interest", "siteId": "GENERAL", "shopName": "", "note": "TV due & self", "amount": 5000 },
+    { "id": "exp_1796207144282", "date": "2026-12-02", "category": "Other / Petty Cash", "siteId": "GENERAL", "shopName": "", "note": "Cash Adjustment / Missing amount", "amount": 30000 }
+  ],
+  "rotations": [
+    { "id": "rot_1796651021519", "type": "INTEREST", "category": "Interest Loan", "party": "Nambi", "date": "2026-12-07", "amount": 9000, "note": "Interest Paid" },
+    { "id": "rot_1796481297526", "type": "RECOVERED", "category": "Rotation Hand Loan (No Interest)", "party": "TVS NAGAR SITE PAYMENT", "date": "2026-12-05", "amount": 11000, "note": "Recovered" },
+    { "id": "rot_1796478354052", "type": "INTEREST", "category": "Personal Loan (Self / Family)", "party": "Chandru", "date": "2026-12-05", "amount": 7000, "note": "Personal Loan" },
+    { "id": "rot_1796470821628", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Fathima Traders", "date": "2026-12-05", "amount": 35700, "note": "Junction Site HPL SHEET DUE" },
+    { "id": "rot_1796470715978", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Senthur Traders", "date": "2026-12-05", "amount": 15000, "note": "Balance due paid" },
+    { "id": "rot_1796220777100", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Noor rafiq", "date": "2026-12-02", "amount": 5000, "note": "Hand Loan Given" },
+    { "id": "rot_1796207080603", "type": "INTEREST", "category": "Interest Loan", "party": "Chandru", "date": "2026-12-02", "amount": 10000, "note": "Interest" },
+    { "id": "rot_1796051857237", "type": "INTEREST", "category": "Interest Loan", "party": "Nambi", "date": "2026-11-30", "amount": 9000, "note": "Weekly interest" }
+  ]
+};
+
+const STORAGE_KEY = 'sm_fabrication_erp_en_v3';
+let db = loadDB();
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.clients) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(PRELOADED_BACKUP));
+}
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  renderAll();
+}
+
+function resetToPreloaded() {
+  if (!confirm('Reset to the preloaded clean English backup data?')) return;
+  db = JSON.parse(JSON.stringify(PRELOADED_BACKUP));
+  saveDB();
+}
+
+function fmt(n) {
+  const num = Number(n || 0);
+  return 'Rs. ' + num.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function isPersonalExpense(cat) {
+  const pCats = ['Home Food & Groceries', 'Home EB Bill', 'House Rent (Home)', 'Personal / Family Expense', 'Jewel Loan / Interest', 'Chit / Seetu Payment'];
+  return pCats.some(c => (cat || '').toLowerCase().includes(c.toLowerCase()));
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function getClientName(id) {
+  const c = (db.clients || []).find(x => x.id === id);
+  return c ? cleanEnglish(c.name) : 'General / Walk-in';
+}
+
+function getSiteName(id) {
+  if (!id || id === 'GENERAL') return 'General Workshop';
+  if (id === 'STOCK') return 'Workshop Stock';
+  const s = (db.sites || []).find(x => x.id === id);
+  return s ? cleanEnglish(s.name) : 'General Site';
+}
+
+// Compute site-level financials
+function getSiteStats(siteId) {
+  const site = db.sites.find(s => s.id === siteId);
+  const bills = (db.bills || []).filter(b => b.siteId === siteId);
+  const billedAmt = bills.reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+  const billPaid = bills.reduce((sum, b) => sum + Number(b.paid || 0), 0);
+  const advPaid = Number(site?.advancePaid || 0);
+  const totalReceived = advPaid + billPaid;
+  const projectValue = billedAmt > 0 ? billedAmt : Number(site?.estimateAmount || 0);
+  const balanceDue = projectValue - totalReceived;
+
+  const directMat = (db.purchases || []).filter(p => p.siteId === siteId).reduce((s, p) => s + Number(p.totalAmount || 0), 0);
+  const stockMat = (db.stockAllocations || []).filter(a => a.siteId === siteId).reduce((s, a) => s + Number(a.amount || 0), 0);
+  const contractLab = (db.contractLabor || []).filter(c => c.siteId === siteId).reduce((s, c) => s + Number(c.paidAmount || 0), 0);
+  const siteExp = (db.expenses || []).filter(e => e.siteId === siteId).reduce((s, e) => s + Number(e.amount || 0), 0);
+
+  return { projectValue, billedAmt, totalReceived, balanceDue, totalCost: directMat + stockMat + contractLab + siteExp, directMat, stockMat, contractLab, siteExp };
+}
+
+function renderAll() {
+  renderDashboard();
+  renderClients();
+  renderBills();
+  renderPurchases();
+  renderWorkers();
+  renderExpenses();
+  renderRotations();
+}
+
+function renderDashboard() {
+  let totalProjectVal = 0, totalReceived = 0, totalPending = 0;
+  (db.sites || []).forEach(s => {
+    const st = getSiteStats(s.id);
+    totalProjectVal += st.projectValue;
+    totalReceived += st.totalReceived;
+    if (st.balanceDue > 0) totalPending += st.balanceDue;
+  });
+
+  const totalPurchases = (db.purchases || []).reduce((s, p) => s + Number(p.totalAmount || 0), 0);
+  const creditPurchases = (db.purchases || []).filter(p => p.status === 'Credit').reduce((s, p) => s + Number(p.totalAmount || 0), 0);
+
+  let bizExp = 0, perExp = 0;
+  (db.expenses || []).forEach(e => {
+    if (isPersonalExpense(e.category)) perExp += Number(e.amount || 0);
+    else bizExp += Number(e.amount || 0);
+  });
+
+  const regularWages = (db.wagePayments || []).reduce((s, w) => s + Number(w.amount || 0), 0);
+  const contractWages = (db.contractLabor || []).reduce((s, c) => s + Number(c.paidAmount || 0), 0);
+
+  document.getElementById('dashKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Total Sites & Billed Value</div>
+      <div class="kpi-val">${fmt(totalProjectVal)}</div>
+      <div class="kpi-sub">${db.sites.length} Active Sites | ${db.bills.length} Bills</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Client Received</div>
+      <div class="kpi-val text-green">${fmt(totalReceived)}</div>
+      <div class="kpi-sub">Advances + Bill Payments</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Client Balance Receivable</div>
+      <div class="kpi-val text-red">${fmt(totalPending)}</div>
+      <div class="kpi-sub">Pending from Engineers & Owners</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Supplier Credit Payable</div>
+      <div class="kpi-val text-amber">${fmt(creditPurchases)}</div>
+      <div class="kpi-sub">Out of ${fmt(totalPurchases)} Total Purchases</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Labor Paid</div>
+      <div class="kpi-val text-blue">${fmt(regularWages + contractWages)}</div>
+      <div class="kpi-sub">Staff: ${fmt(regularWages)} | Outside/Contract: ${fmt(contractWages)}</div>
+    </div>
+  `;
+
+  // Client Summary
+  let cRows = '';
+  (db.clients || []).forEach(c => {
+    const cSites = (db.sites || []).filter(s => s.clientId === c.id);
+    if (!cSites.length) return;
+    let est = 0, rec = 0, due = 0;
+    cSites.forEach(s => {
+      const st = getSiteStats(s.id);
+      est += st.projectValue;
+      rec += st.totalReceived;
+      due += st.balanceDue;
+    });
+    cRows += `<tr>
+      <td><strong>${cleanEnglish(c.name)}</strong><br><span style="font-size:11px;color:var(--muted);">${cSites.length} Site(s)</span></td>
+      <td class="num">${fmt(est)}</td>
+      <td class="num text-green">${fmt(rec)}</td>
+      <td class="num ${due > 0 ? 'text-red' : 'text-green'}"><strong>${fmt(due)}</strong></td>
+    </tr>`;
+  });
+  document.getElementById('dashClientSummary').innerHTML = `<table><thead><tr><th>Client / Engineer</th><th class="num">Total Value</th><th class="num">Received</th><th class="num">Balance Due</th></tr></thead><tbody>${cRows}</tbody></table>`;
+
+  // Supplier Credit Summary
+  const supMap = {};
+  (db.purchases || []).filter(p => p.status === 'Credit').forEach(p => {
+    supMap[p.supplier] = (supMap[p.supplier] || 0) + Number(p.totalAmount || 0);
+  });
+  let sRows = Object.entries(supMap).map(([sup, amt]) => `<tr><td><strong>${sup}</strong></td><td class="num text-amber"><strong>${fmt(amt)}</strong></td></tr>`).join('');
+  if (!sRows) sRows = '<tr><td colspan="2" style="color:var(--muted);">No pending supplier credit bills.</td></tr>';
+  document.getElementById('dashSupplierDues').innerHTML = `<table><thead><tr><th>Supplier Name</th><th class="num">Credit Due</th></tr></thead><tbody>${sRows}</tbody></table>`;
+
+  // Expense Split
+  document.getElementById('dashExpenseSplit').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Workshop & Site Business Expenses</div>
+      <div class="kpi-val">${fmt(bizExp)}</div>
+      <div class="kpi-sub">Transport, Consumables, Tool Repair, Site Food</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Personal, Home & Family Expenses</div>
+      <div class="kpi-val text-amber">${fmt(perExp)}</div>
+      <div class="kpi-sub">Home Rent, EB Bill, Groceries, Chit, Jewel Loan</div>
+    </div>
+  `;
+}
+
+function renderClients() {
+  const q = (document.getElementById('clientSearch')?.value || '').toLowerCase();
+  const container = document.getElementById('clientsGroupedList');
+  let html = '';
+
+  (db.clients || []).forEach(c => {
+    const cName = cleanEnglish(c.name);
+    const cSites = (db.sites || []).filter(s => s.clientId === c.id);
+    const matchesClient = cName.toLowerCase().includes(q) || (c.address || '').toLowerCase().includes(q);
+    const matchingSites = cSites.filter(s => cleanEnglish(s.name).toLowerCase().includes(q) || cleanEnglish(s.workDesc).toLowerCase().includes(q));
+
+    if (q && !matchesClient && matchingSites.length === 0) return;
+
+    let grpVal = 0, grpRec = 0, grpDue = 0;
+    cSites.forEach(s => {
+      const st = getSiteStats(s.id);
+      grpVal += st.projectValue;
+      grpRec += st.totalReceived;
+      grpDue += st.balanceDue;
+    });
+
+    const isMulti = cSites.length > 1 || (c.role || '').includes('Multi-Site');
+    let sitesHtml = '';
+    if (cSites.length === 0) {
+      sitesHtml = `<p style="color:var(--muted); font-size:12.5px;">No sites added under this client yet.</p>`;
+    } else {
+      cSites.forEach((s, idx) => {
+        const st = getSiteStats(s.id);
+        const siteBills = (db.bills || []).filter(b => b.siteId === s.id);
+        sitesHtml += `
+          <div class="site-subcard">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div>
+                <div style="font-weight:700; font-size:14px; color:var(--primary-dark);">
+                  Site #${idx + 1}: ${cleanEnglish(s.name)}
+                  <span class="badge badge-blue" style="margin-left:6px;">${s.status || 'Ongoing'}</span>
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  Work: <strong>${cleanEnglish(s.workDesc)}</strong> ${s.dimension ? `| Size: ${s.dimension} (${s.totalSqft} Sq.ft @ Rs.${s.sqftRate})` : ''} | Date: ${s.date}
+                </div>
+                <div style="font-size:11.5px; color:#475569; margin-top:4px;">
+                  Site Expenses: Material ${fmt(st.directMat + st.stockMat)} | Labor ${fmt(st.contractLab)} | Other ${fmt(st.siteExp)}
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+                <div class="client-stat"><span>Project Value</span><strong>${fmt(st.projectValue)}</strong></div>
+                <div class="client-stat"><span>Received</span><strong class="text-green">${fmt(st.totalReceived)}</strong></div>
+                <div class="client-stat"><span>Balance Due</span><strong class="${st.balanceDue > 0 ? 'text-red' : 'text-green'}">${fmt(st.balanceDue)}</strong></div>
+                <div style="display:flex; gap:5px;">
+                  <button class="btn btn-outline btn-sm" onclick="openAddPaymentModal('${s.id}')">+ Receive Payment</button>
+                  <button class="btn btn-primary btn-sm" onclick="openNewBillModal('${c.id}', '${s.id}')">+ Bill</button>
+                </div>
+              </div>
+            </div>
+            ${siteBills.length ? `<div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); font-size:12px;">
+              <strong>Bills:</strong> ${siteBills.map(b => `<span class="badge badge-gray" style="margin-right:6px; cursor:pointer;" onclick="printBill('${b.id}')">${b.billNo} (${fmt(b.totalAmount)}) - Print PDF</span>`).join('')}
+            </div>` : ''}
+          </div>
+        `;
+      });
+    }
+
+    html += `
+      <div class="client-group ${q ? 'open' : ''}" id="grp_${c.id}">
+        <div class="client-group-header" onclick="document.getElementById('grp_${c.id}').classList.toggle('open')">
+          <div class="client-info">
+            <h3>
+              <span>${cName}</span>
+              <span class="badge ${isMulti ? 'badge-blue' : 'badge-gray'}">${cSites.length} Site${cSites.length === 1 ? '' : 's'}</span>
+            </h3>
+            <p>${c.role || 'Client'} ${c.phone ? '| ' + c.phone : ''} ${c.address ? '| ' + cleanEnglish(c.address) : ''}</p>
+          </div>
+          <div class="client-totals">
+            <div class="client-stat"><span>Combined Value</span><strong>${fmt(grpVal)}</strong></div>
+            <div class="client-stat"><span>Total Received</span><strong class="text-green">${fmt(grpRec)}</strong></div>
+            <div class="client-stat"><span>Total Pending</span><strong class="${grpDue > 0 ? 'text-red' : 'text-green'}">${fmt(grpDue)}</strong></div>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openAddSiteModal('${c.id}')">+ Site</button>
+          </div>
+        </div>
+        <div class="client-sites-body">${sitesHtml}</div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html || '<p style="color:var(--muted);">No matching clients or sites found.</p>';
+}
+
+function renderBills() {
+  const q = (document.getElementById('billSearch')?.value || '').toLowerCase();
+  const rows = (db.bills || []).filter(b => {
+    const cName = getClientName(b.clientId).toLowerCase();
+    const sName = getSiteName(b.siteId).toLowerCase();
+    return (b.billNo || '').toLowerCase().includes(q) || cName.includes(q) || sName.includes(q);
+  }).map(b => {
+    const bal = Number(b.totalAmount || 0) - Number(b.paid || 0);
+    return `<tr>
+      <td><strong>${b.billNo}</strong><br><span style="font-size:11px;color:var(--muted);">${b.date}</span></td>
+      <td><strong>${getClientName(b.clientId)}</strong><br><span style="font-size:11.5px;color:var(--muted);">${getSiteName(b.siteId)}</span></td>
+      <td>${b.items.map(i => `${cleanEnglish(i.desc)} (${i.qty} ${i.unit})`).join(', ')}</td>
+      <td class="num"><strong>${fmt(b.totalAmount)}</strong></td>
+      <td class="num text-green">${fmt(b.paid)}</td>
+      <td class="num ${bal > 0 ? 'text-red' : 'text-green'}"><strong>${fmt(bal)}</strong></td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="printBill('${b.id}')">A4 Print / PDF</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('billsTableWrap').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Bill No & Date</th>
+          <th>Client & Site</th>
+          <th>Work / Item Summary</th>
+          <th class="num">Bill Total</th>
+          <th class="num">Paid</th>
+          <th class="num">Balance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>${rows || '<tr><td colspan="7">No bills found.</td></tr>'}</tbody>
+    </table>
+  `;
+}
+
+function printBill(billId) {
+  const b = (db.bills || []).find(x => x.id === billId);
+  if (!b) return;
+  const client = (db.clients || []).find(c => c.id === b.clientId) || {};
+  const site = (db.sites || []).find(s => s.id === b.siteId) || {};
+  const bal = Number(b.totalAmount || 0) - Number(b.paid || 0);
+
+  const itemRows = (b.items || []).map((it, i) => `
+    <tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td>${cleanEnglish(it.desc)}</td>
+      <td style="text-align:center;">${it.unit}</td>
+      <td style="text-align:right;">${it.qty}</td>
+      <td style="text-align:right;">${Number(it.rate).toFixed(2)}</td>
+      <td style="text-align:right;"><strong>${Number(it.amount).toFixed(2)}</strong></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('printArea').innerHTML = `
+    <div class="inv-box">
+      <div class="inv-head">
+        <div>
+          <div class="inv-title">${db.profile.name}</div>
+          <div style="font-size:12px; margin-top:3px;">${db.profile.tagline}</div>
+          <div style="font-size:12px; margin-top:2px;">${db.profile.address}</div>
+          <div style="font-size:12px; margin-top:2px;">Phone: ${db.profile.phone} | Email: ${db.profile.email}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px; font-weight:800; background:#065f46; color:#fff; padding:4px 10px; border-radius:4px;">${b.type || 'FINAL DELIVERY BILL'}</div>
+          <div style="margin-top:8px; font-size:13px;"><strong>Bill No:</strong> ${b.billNo}</div>
+          <div style="font-size:13px;"><strong>Date:</strong> ${b.date}</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:13px;">
+        <div>
+          <strong>Billed To:</strong><br>
+          <span style="font-size:15px; font-weight:700;">${cleanEnglish(client.name || 'Valued Client')}</span><br>
+          ${client.phone ? 'Phone: ' + client.phone + '<br>' : ''}
+          Site Location: <strong>${cleanEnglish(site.name || 'General')}</strong>
+        </div>
+        ${b.totalWeightKg > 0 ? `<div style="text-align:right;"><strong>Total Steel Weight:</strong><br><span style="font-size:15px; font-weight:700;">${b.totalWeightKg} Kg</span></div>` : ''}
+      </div>
+
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th style="width:40px; text-align:center;">S.No</th>
+            <th>Work / Material Description</th>
+            <th style="width:80px; text-align:center;">Unit</th>
+            <th style="width:80px; text-align:right;">Qty / Wt</th>
+            <th style="width:90px; text-align:right;">Rate (Rs.)</th>
+            <th style="width:110px; text-align:right;">Amount (Rs.)</th>
+          </tr>
+        </thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+
+      <table class="inv-totals">
+        <tr><td><strong>Grand Total</strong></td><td style="text-align:right;"><strong>${fmt(b.totalAmount)}</strong></td></tr>
+        <tr><td>Amount Paid ${b.paidMode ? '(' + b.paidMode + ')' : ''}</td><td style="text-align:right;">${fmt(b.paid)}</td></tr>
+        <tr style="background:#f1f5f9;"><td><strong>Balance Due</strong></td><td style="text-align:right;"><strong>${fmt(bal)}</strong></td></tr>
+      </table>
+
+      <div style="margin-top:45px; display:flex; justify-content:space-between; font-size:12.5px;">
+        <div>Customer Signature</div>
+        <div style="text-align:right;">For <strong>${db.profile.name}</strong><br><br>Authorized Signatory (${db.profile.owner})</div>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => window.print(), 150);
+}
+
+function renderPurchases() {
+  const filter = document.getElementById('purStatusFilter')?.value || 'ALL';
+  const rows = (db.purchases || []).filter(p => filter === 'ALL' || p.status === filter).map(p => {
+    const itemDesc = (p.items || []).map(i => `${cleanEnglish(i.name)} (${i.qty} ${i.unit})`).join(', ');
+    return `<tr>
+      <td>${p.date}</td>
+      <td><strong>${cleanEnglish(p.supplier)}</strong></td>
+      <td>${getSiteName(p.siteId)}</td>
+      <td>${itemDesc}</td>
+      <td class="num">${p.totalWeightKg ? p.totalWeightKg + ' Kg' : '-'}</td>
+      <td class="num"><strong>${fmt(p.totalAmount)}</strong></td>
+      <td>
+        <span class="badge ${p.status === 'Paid' ? 'badge-green' : 'badge-amber'}">${p.status}</span>
+        ${p.status === 'Credit' ? `<button class="btn btn-outline btn-sm" style="margin-left:5px;" onclick="markPurchasePaid('${p.id}')">Mark Paid</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('purchasesTableWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Supplier</th><th>Site / Stock</th><th>Items Purchased</th><th class="num">Weight</th><th class="num">Amount</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  const saRows = (db.stockAllocations || []).map(a => `
+    <tr>
+      <td>${a.date}</td>
+      <td><strong>${getSiteName(a.siteId)}</strong></td>
+      <td>${cleanEnglish(a.itemName)}</td>
+      <td class="num">${a.qty} ${a.unit}</td>
+      <td class="num">${fmt(a.rate)}</td>
+      <td class="num"><strong>${fmt(a.amount)}</strong></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('stockAllocTableWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Allocated Site</th><th>Material Item</th><th class="num">Quantity</th><th class="num">Rate</th><th class="num">Total Value</th></tr></thead>
+      <tbody>${saRows}</tbody>
+    </table>
+  `;
+}
+
+function markPurchasePaid(id) {
+  const p = db.purchases.find(x => x.id === id);
+  if (p) { p.status = 'Paid'; saveDB(); }
+}
+
+function renderWorkers() {
+  const wRows = (db.workers || []).map(w => {
+    const paid = (db.wagePayments || []).filter(wp => wp.workerId === w.id).reduce((s, wp) => s + Number(wp.amount || 0), 0);
+    const days = (db.attendance || []).filter(a => a.workerId === w.id && a.status === 'PRESENT').length;
+    return `<tr>
+      <td><strong>${cleanEnglish(w.name)}</strong><br><span style="font-size:11px;color:var(--muted);">${w.phone || ''}</span></td>
+      <td class="num">${fmt(w.dailyWage)} / day</td>
+      <td class="num">${days} Days Logged</td>
+      <td class="num text-blue"><strong>${fmt(paid)}</strong></td>
+      <td class="num ${w.loanBalance > 0 ? 'text-red' : ''}"><strong>${fmt(w.loanBalance || 0)}</strong></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('regularWorkersWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Worker Name</th><th class="num">Daily Wage</th><th class="num">Recent Attendance</th><th class="num">Total Wages/Adv Paid</th><th class="num">Loan Balance</th></tr></thead>
+      <tbody>${wRows}</tbody>
+    </table>
+  `;
+
+  const cRows = (db.contractLabor || []).map(c => {
+    const bal = Number(c.agreedAmount || 0) - Number(c.paidAmount || 0);
+    return `<tr>
+      <td>${c.date}</td>
+      <td><strong>${cleanEnglish(c.name)}</strong><br><span class="badge badge-gray">${c.laborType}</span></td>
+      <td>${cleanEnglish(c.siteName || getSiteName(c.siteId))}</td>
+      <td>${cleanEnglish(c.work)}</td>
+      <td class="num">${fmt(c.agreedAmount)}</td>
+      <td class="num text-green"><strong>${fmt(c.paidAmount)}</strong></td>
+      <td class="num ${bal > 0 ? 'text-red' : 'text-green'}"><strong>${fmt(bal)}</strong></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('contractLaborWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Worker / Contractor</th><th>Site</th><th>Work Description</th><th class="num">Agreed</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+      <tbody>${cRows}</tbody>
+    </table>
+  `;
+}
+
+function renderExpenses() {
+  const filter = document.getElementById('expTypeFilter')?.value || 'ALL';
+  const rows = (db.expenses || []).filter(e => {
+    const pers = isPersonalExpense(e.category);
+    if (filter === 'BUSINESS') return !pers;
+    if (filter === 'PERSONAL') return pers;
+    return true;
+  }).map(e => {
+    const pers = isPersonalExpense(e.category);
+    return `<tr>
+      <td>${e.date}</td>
+      <td><span class="badge ${pers ? 'badge-amber' : 'badge-blue'}">${pers ? 'Personal / Home' : 'Business'}</span></td>
+      <td><strong>${cleanEnglish(e.category)}</strong></td>
+      <td>${getSiteName(e.siteId)}</td>
+      <td>${cleanEnglish(e.shopName || '')} ${cleanEnglish(e.note || '')}</td>
+      <td class="num"><strong>${fmt(e.amount)}</strong></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('expensesTableWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Account Type</th><th>Category</th><th>Site</th><th>Shop / Notes</th><th class="num">Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function renderRotations() {
+  const rows = (db.rotations || []).map(r => `
+    <tr>
+      <td>${r.date}</td>
+      <td><span class="badge ${r.type === 'RECOVERED' ? 'badge-green' : (r.type === 'INTEREST' ? 'badge-red' : 'badge-amber')}">${r.type}</span></td>
+      <td><strong>${cleanEnglish(r.party)}</strong></td>
+      <td>${cleanEnglish(r.category)}</td>
+      <td>${cleanEnglish(r.note)}</td>
+      <td class="num"><strong>${fmt(r.amount)}</strong></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('rotationsTableWrap').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Party Name</th><th>Category</th><th>Notes</th><th class="num">Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// Custom Steel Weight & Model Calculator
+let calcRows = [
+  { name: 'MS Pipe 3" x 1.5" (16G - 20ft)', unitWt: 15.0, qty: 8, rate: 78 },
+  { name: 'MS Pipe 1.5" x 1.5" (16G - 20ft)', unitWt: 8.5, qty: 10, rate: 78 },
+  { name: 'MS Angle 35 x 35 x 6mm (20ft)', unitWt: 18.0, qty: 5, rate: 70 },
+  { name: 'CNC Laser Cut Sheet 2mm (Sq.ft)', unitWt: 1.5, qty: 24, rate: 170 }
+];
+
+function renderCalc() {
+  let totalKg = 0, totalAmt = 0;
+  document.getElementById('calcBody').innerHTML = calcRows.map((r, i) => {
+    const wt = Number(r.unitWt || 0) * Number(r.qty || 0);
+    const amt = wt * Number(r.rate || 0);
+    totalKg += wt;
+    totalAmt += amt;
+    return `<tr>
+      <td><input type="text" value="${r.name}" onchange="calcRows[${i}].name=this.value" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:4px;" /></td>
+      <td><input type="number" step="0.01" value="${r.unitWt}" oninput="calcRows[${i}].unitWt=this.value; renderCalc()" style="width:95px;padding:6px;border:1px solid #cbd5e1;border-radius:4px;" /></td>
+      <td><input type="number" step="0.01" value="${r.qty}" oninput="calcRows[${i}].qty=this.value; renderCalc()" style="width:85px;padding:6px;border:1px solid #cbd5e1;border-radius:4px;" /></td>
+      <td><strong>${wt.toFixed(2)} Kg</strong></td>
+      <td><input type="number" step="0.01" value="${r.rate}" oninput="calcRows[${i}].rate=this.value; renderCalc()" style="width:90px;padding:6px;border:1px solid #cbd5e1;border-radius:4px;" /></td>
+      <td class="num"><strong>${fmt(amt)}</strong></td>
+      <td><button class="btn btn-danger btn-sm" onclick="calcRows.splice(${i},1); renderCalc()">X</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('calcTotalKg').textContent = totalKg.toFixed(2) + ' Kg';
+  document.getElementById('calcTotalAmt').textContent = fmt(totalAmt);
+}
+
+function addCalcRow() {
+  calcRows.push({ name: 'Custom Fabrication Item', unitWt: 10, qty: 1, rate: 120 });
+  renderCalc();
+}
+
+// Modal Helpers
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('appModalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('appModalBackdrop').classList.remove('open');
+}
+
+function openAddClientModal() {
+  openModal('Add New Client / Engineer', `
+    <div class="form-grid">
+      <div class="form-group"><label>Client / Engineer Name</label><input id="m_cname" placeholder="e.g. Er. Karthik" /></div>
+      <div class="form-group"><label>Role / Type</label>
+        <select id="m_crole">
+          <option value="Engineer / Builder (Multi-Site)">Engineer / Builder (Multi-Site)</option>
+          <option value="Direct House / Shop Owner">Direct House / Shop Owner</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Phone Number</label><input id="m_cphone" placeholder="+91..." /></div>
+      <div class="form-group"><label>Address / Location</label><input id="m_caddr" placeholder="Tirunelveli" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveClient()">Save Client</button>
+  `);
+}
+
+function saveClient() {
+  const name = document.getElementById('m_cname').value.trim();
+  if (!name) return alert('Please enter client name');
+  db.clients.unshift({
+    id: 'c_' + Date.now(),
+    name,
+    role: document.getElementById('m_crole').value,
+    phone: document.getElementById('m_cphone').value.trim(),
+    address: document.getElementById('m_caddr').value.trim()
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddSiteModal(preClientId = '') {
+  const opts = db.clients.map(c => `<option value="${c.id}" ${c.id === preClientId ? 'selected' : ''}>${cleanEnglish(c.name)}</option>`).join('');
+  openModal('Add New Project Site', `
+    <div class="form-grid">
+      <div class="form-group"><label>Select Client / Engineer</label><select id="m_sclient">${opts}</select></div>
+      <div class="form-group"><label>Site Location Name</label><input id="m_sname" placeholder="e.g. KTC Nagar Site 2" /></div>
+      <div class="form-group"><label>Work Description</label><input id="m_sdesc" placeholder="e.g. Roofing Shed & Gate" /></div>
+      <div class="form-group"><label>Estimate Amount (Rs.)</label><input type="number" id="m_sest" value="0" /></div>
+      <div class="form-group"><label>Initial Advance Paid (Rs.)</label><input type="number" id="m_sadv" value="0" /></div>
+      <div class="form-group"><label>Date</label><input type="date" id="m_sdate" value="2026-12-13" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveSite()">Save Site</button>
+  `);
+}
+
+function saveSite() {
+  const name = document.getElementById('m_sname').value.trim();
+  if (!name) return alert('Please enter site name');
+  const adv = Number(document.getElementById('m_sadv').value || 0);
+  const dt = document.getElementById('m_sdate').value;
+  db.sites.unshift({
+    id: 's_' + Date.now(),
+    clientId: document.getElementById('m_sclient').value,
+    name,
+    workDesc: document.getElementById('m_sdesc').value.trim(),
+    estimateAmount: Number(document.getElementById('m_sest').value || 0),
+    advancePaid: adv,
+    date: dt,
+    status: 'Ongoing',
+    paymentHistory: adv > 0 ? [{ date: dt, amount: adv, modeNote: 'Initial Advance' }] : []
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddPaymentModal(siteId) {
+  const site = db.sites.find(s => s.id === siteId);
+  openModal('Receive Site Payment - ' + cleanEnglish(site.name), `
+    <div class="form-grid">
+      <div class="form-group"><label>Amount Received (Rs.)</label><input type="number" id="m_pamt" /></div>
+      <div class="form-group"><label>Payment Mode</label><select id="m_pmode"><option>GPay / UPI</option><option>Cash</option><option>Bank Transfer / NEFT</option></select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="m_pdate" value="2026-12-13" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveSitePayment('${siteId}')">Record Payment</button>
+  `);
+}
+
+function saveSitePayment(siteId) {
+  const amt = Number(document.getElementById('m_pamt').value || 0);
+  if (amt <= 0) return alert('Enter valid amount');
+  const site = db.sites.find(s => s.id === siteId);
+  site.advancePaid = Number(site.advancePaid || 0) + amt;
+  site.paymentHistory = site.paymentHistory || [];
+  site.paymentHistory.push({ date: document.getElementById('m_pdate').value, amount: amt, modeNote: document.getElementById('m_pmode').value });
+  saveDB();
+  closeModal();
+}
+
+function openNewBillModal(preClientId = '', preSiteId = '') {
+  const cOpts = db.clients.map(c => `<option value="${c.id}" ${c.id === preClientId ? 'selected' : ''}>${cleanEnglish(c.name)}</option>`).join('');
+  const sOpts = db.sites.map(s => `<option value="${s.id}" ${s.id === preSiteId ? 'selected' : ''}>${getClientName(s.clientId)} - ${cleanEnglish(s.name)}</option>`).join('');
+  const nextNo = 'SM-' + (101 + db.bills.length);
+  openModal('Create New Client Bill (A4 Printable)', `
+    <div class="form-grid">
+      <div class="form-group"><label>Bill No</label><input id="b_no" value="${nextNo}" /></div>
+      <div class="form-group"><label>Date</label><input type="date" id="b_date" value="2026-12-13" /></div>
+      <div class="form-group"><label>Client</label><select id="b_client">${cOpts}</select></div>
+      <div class="form-group"><label>Site</label><select id="b_site">${sOpts}</select></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Item Description</label><input id="b_idesc" placeholder="e.g. MS Sliding Gate with CNC Panel" /></div>
+      <div class="form-group"><label>Unit</label><select id="b_iunit"><option>Kg</option><option>Sq.ft</option><option>Running Ft</option><option>Nos</option></select></div>
+      <div class="form-group"><label>Qty / Weight</label><input type="number" step="0.01" id="b_iqty" value="1" /></div>
+      <div class="form-group"><label>Rate (Rs.)</label><input type="number" step="0.01" id="b_irate" value="130" /></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Amount Paid Now (Rs.)</label><input type="number" id="b_paid" value="0" /></div>
+      <div class="form-group"><label>Payment Mode</label><input id="b_pmode" placeholder="GPay / Cash" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveNewBill()">Generate & Save Bill</button>
+  `);
+}
+
+function saveNewBill() {
+  const qty = Number(document.getElementById('b_iqty').value || 0);
+  const rate = Number(document.getElementById('b_irate').value || 0);
+  const unit = document.getElementById('b_iunit').value;
+  const amount = qty * rate;
+  const newBill = {
+    id: 'b_' + Date.now(),
+    billNo: document.getElementById('b_no').value.trim(),
+    type: 'FINAL DELIVERY BILL',
+    clientId: document.getElementById('b_client').value,
+    siteId: document.getElementById('b_site').value,
+    date: document.getElementById('b_date').value,
+    paid: Number(document.getElementById('b_paid').value || 0),
+    paidMode: document.getElementById('b_pmode').value.trim(),
+    totalWeightKg: unit === 'Kg' ? qty : 0,
+    totalAmount: amount,
+    items: [{ desc: document.getElementById('b_idesc').value.trim() || 'Fabrication Work', unit, qty, rate, amount }]
+  };
+  db.bills.unshift(newBill);
+  saveDB();
+  closeModal();
+  printBill(newBill.id);
+}
+
+function openAddPurchaseModal() {
+  const sOpts = `<option value="STOCK">Workshop Stock</option>` + db.sites.map(s => `<option value="${s.id}">${getClientName(s.clientId)} - ${cleanEnglish(s.name)}</option>`).join('');
+  openModal('Add Material Purchase', `
+    <div class="form-grid">
+      <div class="form-group"><label>Supplier Name</label><input id="p_sup" placeholder="e.g. Red sea / Fathima Traders" /></div>
+      <div class="form-group"><label>Date</label><input type="date" id="p_date" value="2026-12-13" /></div>
+      <div class="form-group"><label>For Site / Stock</label><select id="p_site">${sOpts}</select></div>
+      <div class="form-group"><label>Status</label><select id="p_status"><option value="Credit">Credit</option><option value="Paid">Paid</option></select></div>
+      <div class="form-group"><label>Material Details</label><input id="p_item" placeholder="e.g. MS Pipe 2x2" /></div>
+      <div class="form-group"><label>Total Weight (Kg)</label><input type="number" step="0.1" id="p_wt" value="0" /></div>
+      <div class="form-group"><label>Total Bill Amount (Rs.)</label><input type="number" step="0.01" id="p_amt" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="savePurchase()">Save Purchase</button>
+  `);
+}
+
+function savePurchase() {
+  const amt = Number(document.getElementById('p_amt').value || 0);
+  const wt = Number(document.getElementById('p_wt').value || 0);
+  db.purchases.unshift({
+    id: 'pur_' + Date.now(),
+    supplier: document.getElementById('p_sup').value.trim() || 'Supplier',
+    date: document.getElementById('p_date').value,
+    siteId: document.getElementById('p_site').value,
+    status: document.getElementById('p_status').value,
+    totalWeightKg: wt,
+    totalAmount: amt,
+    items: [{ name: document.getElementById('p_item').value.trim() || 'Steel Material', unit: 'Kg', qty: wt || 1, rate: wt ? (amt/wt).toFixed(2) : amt, amount: amt }]
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddStockAllocModal() {
+  const sOpts = db.sites.map(s => `<option value="${s.id}">${getClientName(s.clientId)} - ${cleanEnglish(s.name)}</option>`).join('');
+  openModal('Allocate Workshop Stock to Site', `
+    <div class="form-grid">
+      <div class="form-group"><label>Target Site</label><select id="sa_site">${sOpts}</select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="sa_date" value="2026-12-13" /></div>
+      <div class="form-group"><label>Item Name</label><input id="sa_item" placeholder="e.g. Mixed MS Pipe & Angle" /></div>
+      <div class="form-group"><label>Weight (Kg)</label><input type="number" id="sa_qty" value="50" /></div>
+      <div class="form-group"><label>Rate per Kg (Rs.)</label><input type="number" id="sa_rate" value="78" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveStockAlloc()">Allocate Stock</button>
+  `);
+}
+
+function saveStockAlloc() {
+  const qty = Number(document.getElementById('sa_qty').value || 0);
+  const rate = Number(document.getElementById('sa_rate').value || 0);
+  db.stockAllocations.unshift({
+    id: 'sa_' + Date.now(),
+    date: document.getElementById('sa_date').value,
+    siteId: document.getElementById('sa_site').value,
+    itemName: document.getElementById('sa_item').value.trim() || 'Mixed Stock',
+    unit: 'Kg',
+    qty,
+    rate,
+    amount: qty * rate
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddAttendanceModal() {
+  const wOpts = db.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  openModal('Mark Worker Attendance', `
+    <div class="form-grid">
+      <div class="form-group"><label>Worker</label><select id="at_w">${wOpts}</select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="at_d" value="2026-12-13" /></div>
+      <div class="form-group"><label>Status</label><select id="at_s"><option value="PRESENT">PRESENT</option><option value="HALF">HALF DAY</option><option value="ABSENT">ABSENT</option></select></div>
+      <div class="form-group"><label>Work Note</label><input id="at_n" placeholder="Site or Workshop" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveAttendance()">Save Attendance</button>
+  `);
+}
+
+function saveAttendance() {
+  db.attendance.unshift({
+    id: 'att_' + Date.now(),
+    workerId: document.getElementById('at_w').value,
+    date: document.getElementById('at_d').value,
+    status: document.getElementById('at_s').value,
+    workNote: document.getElementById('at_n').value.trim()
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddWageModal() {
+  const wOpts = db.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  openModal('Record Staff Wage / Advance Payment', `
+    <div class="form-grid">
+      <div class="form-group"><label>Worker</label><select id="wg_w">${wOpts}</select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="wg_d" value="2026-12-13" /></div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="wg_a" value="500" /></div>
+      <div class="form-group"><label>Note</label><input id="wg_n" placeholder="Evening Advance / Weekly Close" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveWage()">Save Payment</button>
+  `);
+}
+
+function saveWage() {
+  db.wagePayments.unshift({
+    id: 'wp_' + Date.now(),
+    workerId: document.getElementById('wg_w').value,
+    siteId: 'GENERAL',
+    date: document.getElementById('wg_d').value,
+    amount: Number(document.getElementById('wg_a').value || 0),
+    note: document.getElementById('wg_n').value.trim()
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddContractModal() {
+  const sOpts = `<option value="">General Workshop</option>` + db.sites.map(s => `<option value="${s.id}">${getClientName(s.clientId)} - ${cleanEnglish(s.name)}</option>`).join('');
+  openModal('Add Outside Daily / Contract Labor', `
+    <div class="form-grid">
+      <div class="form-group"><label>Type</label><select id="cl_t"><option>Outside Daily Labor</option><option>Fixed Contract</option></select></div>
+      <div class="form-group"><label>Worker / Contractor Name</label><input id="cl_n" placeholder="e.g. Kumar / Uthaya / Gopal" /></div>
+      <div class="form-group"><label>Site</label><select id="cl_s">${sOpts}</select></div>
+      <div class="form-group"><label>Work</label><input id="cl_w" placeholder="Site Fitting / Painting" /></div>
+      <div class="form-group"><label>Agreed Amount (Rs.)</label><input type="number" id="cl_ag" value="1300" /></div>
+      <div class="form-group"><label>Paid Amount (Rs.)</label><input type="number" id="cl_pd" value="1300" /></div>
+      <div class="form-group"><label>Date</label><input type="date" id="cl_d" value="2026-12-13" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveContract()">Save Labor Entry</button>
+  `);
+}
+
+function saveContract() {
+  const sid = document.getElementById('cl_s').value;
+  db.contractLabor.unshift({
+    id: 'cl_' + Date.now(),
+    laborType: document.getElementById('cl_t').value,
+    name: document.getElementById('cl_n').value.trim() || 'Outside Worker',
+    siteId: sid,
+    siteName: sid ? getSiteName(sid) : 'General Workshop',
+    work: document.getElementById('cl_w').value.trim(),
+    agreedAmount: Number(document.getElementById('cl_ag').value || 0),
+    paidAmount: Number(document.getElementById('cl_pd').value || 0),
+    date: document.getElementById('cl_d').value
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddExpenseModal() {
+  const sOpts = `<option value="GENERAL">General Workshop / Home</option>` + db.sites.map(s => `<option value="${s.id}">${getClientName(s.clientId)} - ${cleanEnglish(s.name)}</option>`).join('');
+  openModal('Add Business or Personal Expense', `
+    <div class="form-grid">
+      <div class="form-group"><label>Category</label>
+        <select id="ex_c">
+          <option>Petrol / Auto / Transport</option>
+          <option>Welding / Grinding Consumables</option>
+          <option>Tool Repair & Maintenance</option>
+          <option>Bolt Nut & Consumables</option>
+          <option>Tea & Snacks</option>
+          <option>Other / Petty Cash</option>
+          <option>Home Food & Groceries</option>
+          <option>Home EB Bill</option>
+          <option>House Rent (Home)</option>
+          <option>Personal / Family Expense</option>
+          <option>Jewel Loan / Interest</option>
+          <option>Chit / Seetu Payment</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Date</label><input type="date" id="ex_d" value="2026-12-13" /></div>
+      <div class="form-group"><label>Site (if Business)</label><select id="ex_s">${sOpts}</select></div>
+      <div class="form-group"><label>Shop / Note</label><input id="ex_n" placeholder="Details" /></div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="ex_a" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveExpense()">Save Expense</button>
+  `);
+}
+
+function saveExpense() {
+  db.expenses.unshift({
+    id: 'exp_' + Date.now(),
+    date: document.getElementById('ex_d').value,
+    category: document.getElementById('ex_c').value,
+    siteId: document.getElementById('ex_s').value,
+    note: document.getElementById('ex_n').value.trim(),
+    amount: Number(document.getElementById('ex_a').value || 0)
+  });
+  saveDB();
+  closeModal();
+}
+
+function openAddRotationModal() {
+  openModal('Add Hand Loan / Rotation Entry', `
+    <div class="form-grid">
+      <div class="form-group"><label>Type</label><select id="rt_t"><option value="GIVEN">GIVEN</option><option value="RECOVERED">RECOVERED</option><option value="INTEREST">INTEREST</option></select></div>
+      <div class="form-group"><label>Party Name</label><input id="rt_p" placeholder="e.g. Nambi / Chandru" /></div>
+      <div class="form-group"><label>Category</label><select id="rt_c"><option>Rotation Hand Loan (No Interest)</option><option>Interest Loan</option><option>Personal Loan (Self / Family)</option></select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="rt_d" value="2026-12-13" /></div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="rt_a" /></div>
+      <div class="form-group"><label>Note</label><input id="rt_n" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveRotation()">Save Entry</button>
+  `);
+}
+
+function saveRotation() {
+  db.rotations.unshift({
+    id: 'rot_' + Date.now(),
+    type: document.getElementById('rt_t').value,
+    party: document.getElementById('rt_p').value.trim(),
+    category: document.getElementById('rt_c').value,
+    date: document.getElementById('rt_d').value,
+    amount: Number(document.getElementById('rt_a').value || 0),
+    note: document.getElementById('rt_n').value.trim()
+  });
+  saveDB();
+  closeModal();
+}
+
+// JSON Import / Export
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'SM_Fabrication_Backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported && imported.clients && imported.sites) {
+        db = imported;
+        saveDB();
+        alert('Backup JSON restored successfully!');
+      } else {
+        alert('Invalid SM Fabrication backup file format.');
+      }
+    } catch (err) {
+      alert('Error reading JSON file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Initialize
+renderAll();
+renderCalc();
+</script>
+</body>
+</html>
