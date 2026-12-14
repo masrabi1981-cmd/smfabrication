@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM FABRICATION — Workshop ERP</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1e293b;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 48px; }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 { font-size: 1.15rem; letter-spacing: 0.4px; }
+  header .sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+
+  .header-cash {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .cash-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .cash-pill strong { color: #4ade80; font-size: 0.95rem; }
+  .cash-pill.out-pill strong { color: #fca5a5; }
+
+  nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 8px 16px;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #f1f5f9; color: var(--text); }
+  .nav-btn.active { background: var(--accent); color: #fff; }
+
+  .container { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .kpi-val { font-size: 1.45rem; font-weight: 800; margin: 6px 0 4px; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .text-green { color: var(--success); }
+  .text-red { color: var(--danger); }
+  .text-amber { color: var(--warning); }
+  .text-blue { color: var(--accent); }
+
+  h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--primary); }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    background: #fff;
+  }
+
+  .btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+  .table-wrap { overflow-x: auto; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .badge-pending { background: var(--danger-light); color: var(--danger); }
+  .badge-partial { background: var(--warning-light); color: var(--warning); }
+  .badge-paid { background: var(--success-light); color: var(--success); }
+
+  @media print {
+    header, nav, .no-print { display: none !important; }
+    body { background: #fff; }
+    .section { display: block !important; page-break-inside: avoid; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SM FABRICATION — Workshop ERP</h1>
+    <div class="sub">Nethaji Road, Al Ameen Nagar, Melapalayam, Tirunelveli - 627005</div>
+  </div>
+  <div class="header-cash">
+    <div class="cash-pill">Cash in Hand: <strong id="hdrCashInHand">₹0</strong></div>
+    <div class="cash-pill out-pill">Today Expense Out: <strong id="hdrTodayOut">₹0</strong></div>
+    <button class="btn btn-outline btn-sm no-print" onclick="window.print()">Print PDF</button>
+  </div>
+</header>
+
+<nav class="no-print">
+  <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
+  <button class="nav-btn" data-tab="dues" onclick="switchTab('dues', this)">Payable Dues</button>
+  <button class="nav-btn" data-tab="outer" onclick="switchTab('outer', this)">Outer Wages</button>
+  <button class="nav-btn" data-tab="staff" onclick="switchTab('staff', this)">Staff Salary</button>
+  <button class="nav-btn" data-tab="vendors" onclick="switchTab('vendors', this)">Vendor / Purchase</button>
+  <button class="nav-btn" data-tab="cashbook" onclick="switchTab('cashbook', this)">Cashbook</button>
+</nav>
+
+<div class="container">
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <section id="dashboard" class="section active">
+    <div class="grid-4">
+      <div class="card">
+        <div class="kpi-title">Cash in Hand</div>
+        <div class="kpi-val text-green" id="dashCashInHand">₹0</div>
+        <div class="kpi-sub">Live workshop cash balance</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">Today Expense Out</div>
+        <div class="kpi-val text-red" id="dashTodayOut">₹0</div>
+        <div class="kpi-sub" id="dashTodayDate">Today's cash outflows</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">Staff Due (This Week)</div>
+        <div class="kpi-val text-amber" id="dashStaffDue">₹0</div>
+        <div class="kpi-sub">Pending salary to give staff</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">Outer &amp; Vendor Due (This Week)</div>
+        <div class="kpi-val text-red" id="dashOuterVendorDue">₹0</div>
+        <div class="kpi-sub">Outer wages + Vendor payable due</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">This Week Payable Dues</h2>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('dues', document.querySelector('[data-tab=dues]'))">Open Dues</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>To Pay</th>
+              <th>This Week Due</th>
+            </tr>
+          </thead>
+          <tbody id="dashDuesSimpleBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Quick Cash In / Out</h2>
+        <div class="form-row">
+          <div>
+            <label>Amount (₹)</label>
+            <input type="number" id="quickCashAmt" placeholder="e.g. 5000" min="1">
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="quickCashType">
+              <option value="IN">Cash In (Add to Cash in Hand)</option>
+              <option value="OUT">Cash Out (Deduct from Cash in Hand)</option>
+            </select>
+          </div>
+          <div>
+            <label>Note</label>
+            <input type="text" id="quickCashNote" placeholder="e.g. Opening cash / Expense">
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="addQuickCash()">Record Cash Entry</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAYABLE DUES (STAFF + OUTER + VENDOR) ==================== -->
+  <section id="dues" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin-bottom:2px;">Staff &amp; Outer / Vendor Payable Due</h2>
+          <div style="font-size:0.82rem; color:var(--muted);" id="weekRangeLabel">Current Week Window</div>
+        </div>
+        <select id="dueScopeFilter" onchange="renderAll()" style="width:auto;">
+          <option value="WEEK">This Week Only</option>
+          <option value="ALL">All Pending (Week + Carry-Forward)</option>
+        </select>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="card" style="background:#fffbeb; margin-bottom:0;">
+          <div class="kpi-title">Staff Due</div>
+          <div class="kpi-val text-amber" id="dueStaffTotal">₹0</div>
+          <div class="kpi-sub">Regular staff pending salary</div>
+        </div>
+        <div class="card" style="background:#fef2f2; margin-bottom:0;">
+          <div class="kpi-title">Outer &amp; Vendor Due</div>
+          <div class="kpi-val text-red" id="dueOuterVendorTotal">₹0</div>
+          <div class="kpi-sub">Outer wages + Vendor/Purchase due</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pending Payables List</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Name</th>
+              <th>Total (₹)</th>
+              <th>Paid (₹)</th>
+              <th>Due (₹)</th>
+              <th>Settle (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="dueReportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OUTER WAGES ==================== -->
+  <section id="outer" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Add Outer Wage Entry</h2>
+      <div class="form-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="outerDate">
+        </div>
+        <div>
+          <label>Worker Name</label>
+          <input type="text" id="outerName" placeholder="e.g. Kumar - Site work">
+        </div>
+        <div>
+          <label>Total Wage (₹)</label>
+          <input type="number" id="outerTotal" placeholder="e.g. 900" min="0">
+        </div>
+        <div>
+          <label>Paid Now (₹)</label>
+          <input type="number" id="outerPaid" placeholder="e.g. 500" min="0">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addOuterWage()">Save Outer Wage</button>
+    </div>
+
+    <div class="card">
+      <h2>Outer Wages Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Worker Name</th>
+              <th>Total (₹)</th>
+              <th>Paid (₹)</th>
+              <th>Due (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="outerTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAFF SALARY ==================== -->
+  <section id="staff" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Add Staff Salary Record</h2>
+      <div class="form-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="staffDate">
+        </div>
+        <div>
+          <label>Staff Name</label>
+          <input type="text" id="staffName" placeholder="e.g. Nathan">
+        </div>
+        <div>
+          <label>Weekly Salary (₹)</label>
+          <input type="number" id="staffTotal" placeholder="e.g. 6000" min="0">
+        </div>
+        <div>
+          <label>Paid / Advance (₹)</label>
+          <input type="number" id="staffPaid" placeholder="e.g. 2500" min="0">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addStaffEntry()">Save Staff Salary</button>
+    </div>
+
+    <div class="card">
+      <h2>Staff Salary Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Staff Name</th>
+              <th>Salary (₹)</th>
+              <th>Paid (₹)</th>
+              <th>Due (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VENDOR / PURCHASE PAYABLE ==================== -->
+  <section id="vendors" class="section">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Add Vendor / Purchase Payable</h2>
+      <div class="form-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="vndDate">
+        </div>
+        <div>
+          <label>Vendor / Material</label>
+          <input type="text" id="vndName" placeholder="e.g. JSW Sheet Vendor">
+        </div>
+        <div>
+          <label>Total Bill (₹)</label>
+          <input type="number" id="vndTotal" placeholder="e.g. 12000" min="0">
+        </div>
+        <div>
+          <label>Paid Now (₹)</label>
+          <input type="number" id="vndPaid" placeholder="e.g. 5000" min="0">
+        </div>
+        <div>
+          <label>Pay From Cash?</label>
+          <select id="vndCashMode">
+            <option value="CASH">Cash in Hand</option>
+            <option value="CREDIT">Credit / Bank (No Cash Change)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addVendorEntry()">Save Vendor Entry</button>
+    </div>
+
+    <div class="card">
+      <h2>Vendor / Purchase Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Vendor / Material</th>
+              <th>Total (₹)</th>
+              <th>Paid (₹)</th>
+              <th>Due (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vendorTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CASHBOOK ==================== -->
+  <section id="cashbook" class="section">
+    <div class="card">
+      <h2>Cashbook Transactions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Direction</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="cashbookBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const STORAGE_KEY = "SM_FAB_ERP_STATE_V2_SIMPLE";
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatLocalDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getWeekBounds(refDateStr) {
+    const parts = refDateStr.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const day = d.getDay();
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+    return { start: formatLocalDate(monday), end: formatLocalDate(sunday) };
+  }
+
+  function fmtINR(n) {
+    return "₹" + (Number(n) || 0).toLocaleString("en-IN");
+  }
+
+  function defaultState() {
+    const t = todayStr();
+    return {
+      cashInHand: 15000,
+      outerWages: [
+        { id: "ow-1", date: t, name: "Kumar - Site Work", total: 1000, paid: 1000 }
+      ],
+      staffDues: [
+        { id: "st-1", date: t, name: "Nathan", total: 6000, paid: 2500 }
+      ],
+      vendorDues: [
+        { id: "vd-1", date: t, name: "Sheet / Pipe Vendor", total: 10000, paid: 4000, cashMode: "CREDIT" }
+      ],
+      cashLogs: [
+        { id: "cl-1", date: t, dir: "IN", category: "Opening Balance", desc: "Initial Cash in Hand", amount: 15000, linkedType: null, linkedId: null },
+        { id: "cl-2", date: t, dir: "OUT", category: "Outer Wage", desc: "Kumar - Site Work (Paid)", amount: 1000, linkedType: "outer", linkedId: "ow-1" }
+      ]
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return defaultState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderAll();
+  }
+
+  // Refund cash back to Cash in Hand when an entry or cash expense is deleted/reversed
+  function refundLinkedCash(linkedType, linkedId, fallbackAmount = 0) {
+    const matching = state.cashLogs.filter(c => c.linkedType === linkedType && c.linkedId === linkedId);
+    if (matching.length > 0) {
+      let refundSum = 0;
+      matching.forEach(c => {
+        if (c.dir === "OUT") refundSum += Number(c.amount) || 0;
+        if (c.dir === "IN") refundSum -= Number(c.amount) || 0;
+      });
+      state.cashInHand = (Number(state.cashInHand) || 0) + refundSum;
+      state.cashLogs = state.cashLogs.filter(c => !(c.linkedType === linkedType && c.linkedId === linkedId));
+    } else if (fallbackAmount > 0) {
+      state.cashInHand = (Number(state.cashInHand) || 0) + Number(fallbackAmount);
+    }
+  }
+
+  function addQuickCash() {
+    const amt = Number(document.getElementById("quickCashAmt").value);
+    const type = document.getElementById("quickCashType").value;
+    const note = document.getElementById("quickCashNote").value.trim() || (type === "IN" ? "Cash In" : "Cash Expense");
+    const t = todayStr();
+    if (!amt || amt <= 0) return alert("Enter a valid amount.");
+
+    if (type === "IN") {
+      state.cashInHand += amt;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date: t, dir: "IN", category: "Cash In", desc: note, amount: amt, linkedType: null, linkedId: null });
+    } else {
+      state.cashInHand -= amt;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date: t, dir: "OUT", category: "Expense", desc: note, amount: amt, linkedType: null, linkedId: null });
+    }
+    document.getElementById("quickCashAmt").value = "";
+    document.getElementById("quickCashNote").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function addOuterWage() {
+    const date = document.getElementById("outerDate").value || todayStr();
+    const name = document.getElementById("outerName").value.trim();
+    const total = Number(document.getElementById("outerTotal").value) || 0;
+    const paid = Number(document.getElementById("outerPaid").value) || 0;
+    if (!name || total <= 0) return alert("Enter worker name and total wage.");
+    if (paid > total) return alert("Paid amount cannot exceed total wage.");
+
+    const id = "ow-" + Date.now();
+    state.outerWages.unshift({ id, date, name, total, paid });
+    if (paid > 0) {
+      state.cashInHand -= paid;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date, dir: "OUT", category: "Outer Wage", desc: `${name} (Paid)`, amount: paid, linkedType: "outer", linkedId: id });
+    }
+    document.getElementById("outerName").value = "";
+    document.getElementById("outerTotal").value = "";
+    document.getElementById("outerPaid").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function deleteOuterWage(id) {
+    const item = state.outerWages.find(x => x.id === id);
+    if (!item) return;
+    refundLinkedCash("outer", id, item.paid);
+    state.outerWages = state.outerWages.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function addStaffEntry() {
+    const date = document.getElementById("staffDate").value || todayStr();
+    const name = document.getElementById("staffName").value.trim();
+    const total = Number(document.getElementById("staffTotal").value) || 0;
+    const paid = Number(document.getElementById("staffPaid").value) || 0;
+    if (!name || total <= 0) return alert("Enter staff name and weekly salary.");
+    if (paid > total) return alert("Paid amount cannot exceed salary.");
+
+    const id = "st-" + Date.now();
+    state.staffDues.unshift({ id, date, name, total, paid });
+    if (paid > 0) {
+      state.cashInHand -= paid;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date, dir: "OUT", category: "Staff Salary", desc: `${name} (Paid/Adv)`, amount: paid, linkedType: "staff", linkedId: id });
+    }
+    document.getElementById("staffName").value = "";
+    document.getElementById("staffTotal").value = "";
+    document.getElementById("staffPaid").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function deleteStaffEntry(id) {
+    const item = state.staffDues.find(x => x.id === id);
+    if (!item) return;
+    refundLinkedCash("staff", id, item.paid);
+    state.staffDues = state.staffDues.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function addVendorEntry() {
+    const date = document.getElementById("vndDate").value || todayStr();
+    const name = document.getElementById("vndName").value.trim();
+    const total = Number(document.getElementById("vndTotal").value) || 0;
+    const paid = Number(document.getElementById("vndPaid").value) || 0;
+    const cashMode = document.getElementById("vndCashMode").value;
+    if (!name || total <= 0) return alert("Enter vendor/material and total bill.");
+    if (paid > total) return alert("Paid amount cannot exceed total bill.");
+
+    const id = "vd-" + Date.now();
+    state.vendorDues.unshift({ id, date, name, total, paid, cashMode });
+    if (paid > 0 && cashMode === "CASH") {
+      state.cashInHand -= paid;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date, dir: "OUT", category: "Vendor Payment", desc: `${name} (Paid)`, amount: paid, linkedType: "vendor", linkedId: id });
+    }
+    document.getElementById("vndName").value = "";
+    document.getElementById("vndTotal").value = "";
+    document.getElementById("vndPaid").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function deleteVendorEntry(id) {
+    const item = state.vendorDues.find(x => x.id === id);
+    if (!item) return;
+    if (item.cashMode === "CASH") refundLinkedCash("vendor", id, item.paid);
+    state.vendorDues = state.vendorDues.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function settleDueItem(kind, id) {
+    const inp = document.getElementById(`settle-${kind}-${id}`);
+    const amt = Number(inp ? inp.value : 0);
+    if (!amt || amt <= 0) return alert("Enter a valid settlement amount.");
+    const t = todayStr();
+
+    if (kind === "outer") {
+      const item = state.outerWages.find(x => x.id === id);
+      if (!item) return;
+      const rem = item.total - item.paid;
+      if (amt > rem) return alert(`Cannot exceed due (${fmtINR(rem)}).`);
+      item.paid += amt;
+      state.cashInHand -= amt;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date: t, dir: "OUT", category: "Outer Wage", desc: `${item.name} (Settled)`, amount: amt, linkedType: "outer", linkedId: id });
+    } else if (kind === "staff") {
+      const item = state.staffDues.find(x => x.id === id);
+      if (!item) return;
+      const rem = item.total - item.paid;
+      if (amt > rem) return alert(`Cannot exceed due (${fmtINR(rem)}).`);
+      item.paid += amt;
+      state.cashInHand -= amt;
+      state.cashLogs.unshift({ id: "cl-" + Date.now(), date: t, dir: "OUT", category: "Staff Salary", desc: `${item.name} (Settled)`, amount: amt, linkedType: "staff", linkedId: id });
+    } else if (kind === "vendor") {
+      const item = state.vendorDues.find(x => x.id === id);
+      if (!item) return;
+      const rem = item.total - item.paid;
+      if (amt > rem) return alert(`Cannot exceed due (${fmtINR(rem)}).`);
+      item.paid += amt;
+      if (item.cashMode === "CASH") {
+        state.cashInHand -= amt;
+        state.cashLogs.unshift({ id: "cl-" + Date.now(), date: t, dir: "OUT", category: "Vendor Payment", desc: `${item.name} (Settled)`, amount: amt, linkedType: "vendor", linkedId: id });
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function deleteCashLog(id) {
+    const log = state.cashLogs.find(c => c.id === id);
+    if (!log) return;
+    if (log.dir === "OUT") state.cashInHand += Number(log.amount) || 0;
+    if (log.dir === "IN") state.cashInHand -= Number(log.amount) || 0;
+    state.cashLogs = state.cashLogs.filter(c => c.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    const t = todayStr();
+    const wk = getWeekBounds(t);
+    document.getElementById("weekRangeLabel").textContent = `This Week: ${wk.start} to ${wk.end}`;
+    document.getElementById("dashTodayDate").textContent = `Today (${t}) cash outflows`;
+
+    const todayOut = state.cashLogs
+      .filter(c => c.date === t && c.dir === "OUT")
+      .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+    document.getElementById("hdrCashInHand").textContent = fmtINR(state.cashInHand);
+    document.getElementById("hdrTodayOut").textContent = fmtINR(todayOut);
+    document.getElementById("dashCashInHand").textContent = fmtINR(state.cashInHand);
+    document.getElementById("dashTodayOut").textContent = fmtINR(todayOut);
+
+    const inWeek = d => d >= wk.start && d <= wk.end;
+
+    const wkStaffDue = state.staffDues.filter(x => inWeek(x.date)).reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+    const wkOuterDue = state.outerWages.filter(x => inWeek(x.date)).reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+    const wkVendorDue = state.vendorDues.filter(x => inWeek(x.date)).reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+    const wkOuterVendorDue = wkOuterDue + wkVendorDue;
+
+    document.getElementById("dashStaffDue").textContent = fmtINR(wkStaffDue);
+    document.getElementById("dashOuterVendorDue").textContent = fmtINR(wkOuterVendorDue);
+
+    document.getElementById("dashDuesSimpleBody").innerHTML = `
+      <tr><td><strong>Staff Due</strong></td><td class="text-amber"><strong>${fmtINR(wkStaffDue)}</strong></td></tr>
+      <tr><td><strong>Outer &amp; Vendor Due</strong></td><td class="text-red"><strong>${fmtINR(wkOuterVendorDue)}</strong></td></tr>
+    `;
+
+    const scope = document.getElementById("dueScopeFilter") ? document.getElementById("dueScopeFilter").value : "WEEK";
+    const matchesScope = d => (scope === "WEEK" ? inWeek(d) : true);
+
+    const staffItems = state.staffDues
+      .map(x => ({ ...x, kind: "staff", typeLabel: "Staff Due", bal: Math.max(0, x.total - x.paid) }))
+      .filter(x => x.bal > 0 && matchesScope(x.date));
+
+    const outerVendorItems = [
+      ...state.outerWages.map(x => ({ ...x, kind: "outer", typeLabel: "Outer Wage", bal: Math.max(0, x.total - x.paid) })),
+      ...state.vendorDues.map(x => ({ ...x, kind: "vendor", typeLabel: "Vendor Due", bal: Math.max(0, x.total - x.paid) }))
+    ].filter(x => x.bal > 0 && matchesScope(x.date));
+
+    document.getElementById("dueStaffTotal").textContent = fmtINR(staffItems.reduce((s, x) => s + x.bal, 0));
+    document.getElementById("dueOuterVendorTotal").textContent = fmtINR(outerVendorItems.reduce((s, x) => s + x.bal, 0));
+
+    const allPayableDues = [...staffItems, ...outerVendorItems];
+    document.getElementById("dueReportBody").innerHTML = allPayableDues.length
+      ? allPayableDues.map(d => `
+          <tr>
+            <td>${d.date}</td>
+            <td><strong>${d.typeLabel}</strong></td>
+            <td>${d.name}</td>
+            <td>${fmtINR(d.total)}</td>
+            <td>${fmtINR(d.paid)}</td>
+            <td class="text-red"><strong>${fmtINR(d.bal)}</strong></td>
+            <td style="white-space:nowrap;">
+              <input type="number" id="settle-${d.kind}-${d.id}" placeholder="Amt" style="width:80px; display:inline-block; padding:4px 6px;" max="${d.bal}" min="1">
+              <button class="btn btn-success btn-sm" onclick="settleDueItem('${d.kind}', '${d.id}')">Settle</button>
+            </td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No pending dues.</td></tr>`;
+
+    document.getElementById("outerTableBody").innerHTML = state.outerWages.length
+      ? state.outerWages.map(x => {
+          const bal = Math.max(0, x.total - x.paid);
+          return `
+            <tr>
+              <td>${x.date}</td>
+              <td>${x.name}</td>
+              <td>${fmtINR(x.total)}</td>
+              <td>${fmtINR(x.paid)}</td>
+              <td class="${bal > 0 ? "text-red" : "text-green"}"><strong>${fmtINR(bal)}</strong></td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteOuterWage('${x.id}')">Delete</button></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No outer wage entries.</td></tr>`;
+
+    document.getElementById("staffTableBody").innerHTML = state.staffDues.length
+      ? state.staffDues.map(x => {
+          const bal = Math.max(0, x.total - x.paid);
+          return `
+            <tr>
+              <td>${x.date}</td>
+              <td>${x.name}</td>
+              <td>${fmtINR(x.total)}</td>
+              <td>${fmtINR(x.paid)}</td>
+              <td class="${bal > 0 ? "text-amber" : "text-green"}"><strong>${fmtINR(bal)}</strong></td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteStaffEntry('${x.id}')">Delete</button></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No staff entries.</td></tr>`;
+
+    document.getElementById("vendorTableBody").innerHTML = state.vendorDues.length
+      ? state.vendorDues.map(x => {
+          const bal = Math.max(0, x.total - x.paid);
+          return `
+            <tr>
+              <td>${x.date}</td>
+              <td>${x.name}</td>
+              <td>${fmtINR(x.total)}</td>
+              <td>${fmtINR(x.paid)}</td>
+              <td class="${bal > 0 ? "text-red" : "text-green"}"><strong>${fmtINR(bal)}</strong></td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteVendorEntry('${x.id}')">Delete</button></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No vendor entries.</td></tr>`;
+
+    document.getElementById("cashbookBody").innerHTML = state.cashLogs.length
+      ? state.cashLogs.map(c => `
+          <tr>
+            <td>${c.date}</td>
+            <td><span class="badge ${c.dir === "IN" ? "badge-paid" : "badge-pending"}">${c.dir === "IN" ? "CASH IN" : "CASH OUT"}</span></td>
+            <td>${c.category}</td>
+            <td>${c.desc}</td>
+            <td class="${c.dir === "IN" ? "text-green" : "text-red"}"><strong>${fmtINR(c.amount)}</strong></td>
+            <td><button class="btn btn-outline btn-sm" onclick="deleteCashLog('${c.id}')">Reverse</button></td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No cash transactions.</td></tr>`;
+  }
+
+  ["outerDate", "staffDate", "vndDate"].forEach(id => {
+    document.getElementById(id).value = todayStr();
+  });
+  renderAll();
+</script>
+</body>
+</html>
