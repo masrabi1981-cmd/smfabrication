@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SM FABRICATION — ERP v76.34 One-Tap FullData</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --brand: #1e3a8a;
+      --brand2: #2563eb;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 12px 12px 84px; }
+    .app { max-width: 980px; margin: 0 auto; }
+    .head {
+      background: linear-gradient(120deg, var(--brand), var(--brand2));
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(30,58,138,.18);
+    }
+    .head h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .head p { margin: 2px 0 0; font-size: 12px; opacity: .92; }
+    .cash-box {
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: right;
+    }
+    .cash-box small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+    .cash-box strong { font-size: 17px; color: #a7f3d0; }
+
+    .onetap-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 2px;
+      margin: 8px 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--brand2);
+      color: #fff;
+      border-color: var(--brand2);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 720px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .kpi small { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 17px; margin-top: 3px; }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,.04);
+    }
+    .panel.active { display: block; }
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .panel-top h2 { margin: 0; font-size: 15.5px; color: var(--brand); }
+
+    .card {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-p { background: var(--brand2); color: #fff; border-color: var(--brand2); }
+    .btn-g { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-a { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-r { background: var(--red); color: #fff; border-color: var(--red); }
+
+    input, select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f5f9; font-weight: 800; }
+    .num { text-align: right; white-space: nowrap; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      z-index: 200;
+    }
+    .bottom-nav button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .bottom-nav button.active { background: #eff6ff; color: var(--brand2); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; inset: 0; background: #fff; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div>
+      <h1 id="coName">SM FABRICATION</h1>
+      <p id="coSub">One-Tap Clean ERP · Melapalayam, Tirunelveli</p>
+    </div>
+    <div class="cash-box">
+      <small>Hand Cash in Hand</small>
+      <strong id="topCash">Rs. 0</strong>
+    </div>
+  </div>
+
+  <div class="onetap-bar" id="topTabs">
+    <button class="tab-btn active" data-p="today" onclick="openPanel('today', this)">Today</button>
+    <button class="tab-btn" data-p="staff" onclick="openPanel('staff', this)">Staff</button>
+    <button class="tab-btn" data-p="outside" onclick="openPanel('outside', this)">Outside Due</button>
+    <button class="tab-btn" data-p="bills" onclick="openPanel('bills', this)">Bills & Client</button>
+    <button class="tab-btn" data-p="vendors" onclick="openPanel('vendors', this)">Vendors & Stock</button>
+    <button class="tab-btn" data-p="reports" onclick="openPanel('reports', this)">Reports & Backup</button>
+  </div>
+
+  <div class="kpis" id="kpiGrid"></div>
+
+  <!-- 1. TODAY CASH & QUICK ENTRY -->
+  <section class="panel active" id="p-today">
+    <div class="panel-top">
+      <h2>Today Cash In / Out</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="date" id="selDate" onchange="renderAll()" />
+        <button class="btn btn-p" onclick="setToday()">Today</button>
+        <button class="btn btn-g" onclick="openQuickExpenseModal()">+ Expense</button>
+        <button class="btn" onclick="previewDailyPDF()">PDF</button>
+      </div>
+    </div>
+    <div id="todayList"></div>
+  </section>
+
+  <!-- 2. REGULAR STAFF -->
+  <section class="panel" id="p-staff">
+    <div class="panel-top">
+      <h2>Regular Staff (P / Half / Adv / Close)</h2>
+      <button class="btn btn-p" onclick="openQuickStaffAdvModal()">+ Pay Adv</button>
+    </div>
+    <div id="staffList"></div>
+  </section>
+
+  <!-- 3. OUTSIDE LABOR SINGLE-TAB CLOSE -->
+  <section class="panel" id="p-outside">
+    <div class="panel-top">
+      <h2>Outside Wages — Single-Tab Pending</h2>
+      <button class="btn btn-g" onclick="openAddOutsideModal()">+ Add Wage</button>
+    </div>
+    <div id="outsideList"></div>
+  </section>
+
+  <!-- 4. CLIENT BILLS & ARASAN SM-107 -->
+  <section class="panel" id="p-bills">
+    <div class="panel-top">
+      <h2>Client Bills & Adjustments</h2>
+      <button class="btn btn-p" onclick="openAddClientPayModal()">+ Receive Pay</button>
+    </div>
+    <div id="billsList"></div>
+  </section>
+
+  <!-- 5. VENDORS & STOCK -->
+  <section class="panel" id="p-vendors">
+    <div class="panel-top">
+      <h2>Vendors & Stock</h2>
+      <button class="btn btn-p" onclick="openAddPurchaseModal()">+ Purchase</button>
+    </div>
+    <div id="vendorsList"></div>
+  </section>
+
+  <!-- 6. REPORTS & BACKUP -->
+  <section class="panel" id="p-reports">
+    <div class="panel-top">
+      <h2>Reports, PDF & Backup</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-g" onclick="exportJSON()">Export JSON</button>
+        <button class="btn btn-p" onclick="document.getElementById('impFile').click()">Import JSON</button>
+        <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </div>
+    </div>
+    <div class="card">
+      <div><strong>Overall Business Summary PDF</strong><div class="muted">Receivables, Payables, Hand Cash & Dues</div></div>
+      <button class="btn btn-p" onclick="previewOverallPDF()">Preview PDF</button>
+    </div>
+    <div class="card">
+      <div><strong>Cash Calibration (Actual Hand Cash)</strong><div class="muted">Set exact cash in hand without editing old entries</div></div>
+      <div style="display:flex;gap:6px;">
+        <input type="number" id="calCashInp" placeholder="Actual Rs." style="width:110px" />
+        <button class="btn btn-a" onclick="calibrateCash()">Set Cash</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" data-p="today" onclick="openPanel('today', this)">Today</button>
+  <button data-p="staff" onclick="openPanel('staff', this)">Staff</button>
+  <button data-p="outside" onclick="openPanel('outside', this)">Outside</button>
+  <button data-p="bills" onclick="openPanel('bills', this)">Bills</button>
+  <button data-p="reports" onclick="openPanel('reports', this)">PDF/JSON</button>
+</nav>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="panel-top">
+      <h2 id="modalTitle">Modal</h2>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+const STORAGE_KEY = 'sm_fabrication_erp_en_v76_34_onetap_fulldata';
+const FALLBACK_KEYS = [
+  'sm_fabrication_erp_en_v76_32_outer_single_tab_clean',
+  'sm_fabrication_erp_en_v76_31_outer_wages_fix',
+  'sm_fabrication_erp_en_v76_30_peter_weekly_close',
+  'sm_fabrication_erp_en_v76_29_client_adv_mode'
+];
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmt(n) { return 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+
+function canonOutKey(name) {
+  const s = String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!s) return '';
+  if (s === 'petter' || s === 'peter') return 'peter';
+  if (s.startsWith('helper1') || s.includes('ganesh')) return 'helper1 (ganesh)';
+  if (s === 'helper2' || s === 'helper 2') return 'helper2';
+  if (s === 'kumar') return 'kumar';
+  if (s === 'uthaya') return 'uthaya';
+  if (s === 'malik') return 'malik';
+  if (s === 'gopal') return 'gopal';
+  return s;
+}
+function canonOutName(name) {
+  const k = canonOutKey(name);
+  const m = { 'peter':'Peter', 'helper1 (ganesh)':'Helper1 (Ganesh)', 'helper2':'Helper2', 'kumar':'Kumar', 'uthaya':'Uthaya', 'malik':'Malik', 'gopal':'Gopal' };
+  return m[k] || String(name || '').trim();
+}
+
+function loadDB() {
+  for (const k of [STORAGE_KEY, ...FALLBACK_KEYS]) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.clients)) return p;
+    } catch (e) {}
+  }
+  return {"profile": {"name": "SM FABRICATION", "owner": "Rabiyudheen", "phone": "7603800195", "email": "mas.rafq1981@gmail.com", "tagline": "MS & SS Fabrication Works", "address": "Plot No. 10, Al Ameen Nagar, Nethaj Road, Melapalayam - 627005", "logo": "data:image/png;base64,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"}, "settings": {"actualCashBaseline": 10000, "openingNote": "Adjusted to Actual Cash (Rs. 10,000)", "openingBalance": -102491, "cashOffset": 147022.8, "theme": "theme-blue", "autoDailyBackup": true, "regCliMap": {"w_1795708715958": "c_1795715503888", "w_1796028836886": "c_1795715503888", "wrk_1796975518338": "c_1795715503888"}, "regSiteMap": {"w_1795708715958": "s_1796815720106", "w_1796028836886": "s_1796139053791", "wrk_1796975518338": "s_1796815720106"}, "regWorkMap": {"w_1795708715958": "Present", "w_1796028836886": "Open Gril &Safety door", "wrk_1796975518338": "Present"}, "outCliMap": {"Kumar": "c_1796289705450", "Peter": "c_1795707685266", "Helper1 (Ganesh)": "c_1795707685266", "Helper2": "c_1796289705450"}, "outSiteMap": {"Kumar": "s_1796289850886", "Uthaya": "GENERAL", "Peter": "s_1795707765618", "Malik": "GENERAL", "Helper1 (Ganesh)": "s_1795707765618", "Helper2": "s_1796289850886"}, "outWorkMap": {"Kumar": "", "Uthaya": "", "Peter": "Painting", "Malik": "", "Helper1 (Ganesh)": "Painting", "Helper2": ""}, "hiddenOutsideWorkers": ["kumar, uthaya", "kumar &other"], "routineOutsideWorkers": [], "customCatalog": [{"name": "Coil sheet L type [1.6mm (16G)]", "unit": "Running Ft", "rawQty": 10, "rate": 136}]}, "clients": [{"id": "c_1795707685266", "name": "Raj kumar sir", "role": "Direct House / Shop Owner", "phone": "", "address": "NGO COLONY"}, {"id": "c_1795709218359", "name": "Rhaman Auto", "role": "Direct House / Shop Owner", "phone": "", "address": "Melapalayam"}, {"id": "c_1795709553643", "name": "Shajahan Gate", "role": "Direct House / Shop Owner", "phone": "", "address": "Melapalayam"}, {"id": "c_1795715503888", "name": "Er. Tamil Alagan", "role": "Engineer / Builder (Multi-Site)", "phone": "+917708702594", "address": "Tirunelveli"}, {"id": "c_1795883463194", "name": "Nagoor Meeran", "role": "Engineer / Builder (Multi-Site)", "phone": "9944034445", "address": "Palayamkottai"}, {"id": "c_1796201636645", "name": "JEHOVAH BUILDER", "role": "Builder / Developer (Multi-Site)", "phone": "", "address": "Anbu Nagar, Tirunelveli"}, {"id": "c_1796207335958", "name": "Bagdad Siddiq", "role": "Engineer / Builder (Multi-Site)", "phone": "7397551987", "address": "Melapalayam"}, {"id": "c_1796289705450", "name": "Manikandan Sir", "role": "Engineer / Builder (Multi-Site)", "phone": "+917904886766", "address": ""}, {"id": "c_1796299014345", "name": "Arasan interior and Exterior work", "role": "Engineer / Builder (Multi-Site)", "phone": "+919043859663", "address": "Melapalayam"}, {"id": "c_1796634572585", "name": "Thowfeeq", "role": "Engineer / Builder (Multi-Site)", "phone": "+919025124462", "address": "Melapalayam"}, {"id": "c_1796735628549", "name": "Acappa", "role": "Direct House / Shop Owner", "phone": "", "address": ""}, {"id": "c_1796739102889", "name": "Jainudeen", "role": "Direct House / Shop Owner", "phone": "", "address": ""}, {"id": "c_1796739119307", "name": "Acappa", "role": "Direct House / Shop Owner", "phone": "", "address": ""}, {"id": "c_1796810448848", "name": "Er.Bala Murugan sir", "role": "Engineer / Builder (Multi-Site)", "phone": "+919865109136", "address": ""}, {"id": "c_1797083689439", "name": "Mohamed Ali", "role": "Direct House / Shop Owner", "phone": "+91 99443 03902", "whatsapp": "+91 99443 03902", "address": "Melapalayam"}], "sites": [{"id": "s_1797422282515", "clientId": "c_1796739102889", "name": "Akbar street", "workDesc": "Saftey door & ventilator", "dimension": "", "wastagePct": 0, "sqftRate": 0, "totalSqft": 0, "estimateAmount": 0, "clientContractType": "FIXED", "clientContractAmount": 0, "advancePaid": 0, "date": "2026-12-16", "status": "Ongoing", "paymentHistory": []}, {"id": "s_1797329013961", "clientId": "c_1796201636645", "name": "Maharajah Nagar", "workDesc": "Cloth Stand & polycarpanate sheet &Labour", "dimension": "", "wastagePct": 0, "sqftRate": 0, "totalSqft": 0, "estimateAmount": 0, "advancePaid": 0, "date": "2026-12-15", "status": "Ongoing", "paymentHistory": []}, {"id": "s_1797083799910", "clientId": "c_1797083689439", "name": "Melapalayam", "workTypePreset": "", "workDesc": "WELDMESH", "dimension": "", "totalSqft": 0, "sqftRate": 0, "siteSupervisor": "", "estimateAmount": 27000, "advancePaid": 15000.0, "advanceNote": "Gpay", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-12", "paymentHistory": [{"id": "sp_1797083799908", "date": "2026-12-12", "amount": 15000, "modeNote": "Gpay"}], "status": "Completed", "manualFinished": true}, {"id": "s_1796815720106", "clientId": "c_1795715503888", "name": "Jeba Garden", "workTypePreset": "Pergola Work", "workDesc": "Pergola Work", "dimension": "", "totalSqft": 0, "sqftRate": 0, "siteSupervisor": "", "estimateAmount": 40000, "advancePaid": 0, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-09", "paymentHistory": [], "status": "Ongoing"}, {"id": "s_1796739528100", "clientId": "c_1796739102889", "name": "Akbar street, melapalayam", "workTypePreset": "Shed Work (Sq.ft)", "workDesc": "Shed Work (Sq.ft)", "dimension": "95*4", "totalSqft": 380, "sqftRate": 100, "siteSupervisor": "", "estimateAmount": 45000, "advancePaid": 20000, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-08", "paymentHistory": [{"id": "sp_1796739528100", "date": "2026-12-08", "amount": 20000, "modeNote": "Initial Advance"}], "status": "Completed"}, {"id": "s_1796739477872", "clientId": "c_1796739119307", "name": "Melapalayam", "workTypePreset": "Shed Work (Sq.ft)", "workDesc": "Shed Work (Sq.ft)", "dimension": "12*10", "totalSqft": 152, "sqftRate": 125, "siteSupervisor": "", "estimateAmount": 19000, "advancePaid": 7000, "advanceNote": "Initial Advance", "wastagePct": 8, "wastageAmt": 0, "date": "2026-12-08", "paymentHistory": [{"id": "sp_1796739477870", "date": "2026-12-08", "amount": 7000, "modeNote": "Initial Advance"}], "status": "Ongoing"}, {"id": "s_1796635364761", "clientId": "c_1796634572585", "name": "Melatheru & Bangalappa Nagar", "workTypePreset": "Custom / Manual Work", "workDesc": "Sheet door", "dimension": "", "totalSqft": 0, "sqftRate": 0, "siteSupervisor": "", "estimateAmount": 25000, "advancePaid": 0, "advanceNote": "Initial Advance", "wastagePct": 10, "wastageAmt": 0, "date": "2026-12-07", "paymentHistory": [{"id": "sp_1796635364761", "date": "2026-12-07", "amount": 0, "modeNote": "Initial Advance"}], "status": "Ongoing"}, {"id": "s_1796299173618", "clientId": "c_1796299014345", "name": "Vallalar Nagar / Ktc Nagar", "workDesc": "Saftey door /Stair Railing", "siteSupervisor": "", "estimateAmount": 50000, "advancePaid": 15000, "advanceNote": "Initial Advance", "wastagePct": 10, "wastageAmt": 0, "date": "2026-12-03", "paymentHistory": [{"id": "sp_1796712914373", "date": "2026-12-08", "amount": 5000, "modeNote": "GPay"}, {"id": "sp_1797159831621", "date": "2026-12-12", "amount": 10000, "modeNote": "GPay / UPI"}], "status": "Ongoing", "manualFinished": false}, {"id": "s_1796289850886", "clientId": "c_1796289705450", "name": "Melapalayam /Cattle Market", "workDesc": "Shed work/ length:70'*width :29'", "siteSupervisor": "Sir.Manikandan", "estimateAmount": 245000, "advancePaid": 200000, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-03", "paymentHistory": [{"id": "sp_1796463740675", "date": "2026-12-05", "amount": 100000, "modeNote": "Bank Transfer"}, {"id": "sp_1797242434102", "date": "2026-12-14", "amount": 100000, "modeNote": "Bank Transfer / NEFT"}], "status": "Ongoing", "dimension": "70*29", "totalSqft": 2000, "sqftRate": 122.5}, {"id": "s_1796289059075", "clientId": "c_1796201636645", "name": "New colony", "workDesc": "Cloth Stand", "siteSupervisor": "Er. Mohamed Sheik Meeran", "estimateAmount": 1500, "advancePaid": 0, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-03", "paymentHistory": [], "status": "Ongoing"}, {"id": "s_1796207468014", "clientId": "c_1796207335958", "name": "NSK Junction Site", "workDesc": "Balcony", "siteSupervisor": "", "estimateAmount": 35000, "advancePaid": 20000, "advanceNote": "Paid 15000+5000(old)", "wastagePct": 10, "wastageAmt": 0, "date": "2026-12-02", "paymentHistory": [{"id": "sp_1796207468014", "date": "2026-12-02", "amount": 20000, "modeNote": "Paid 15000+5000(old)"}], "status": "Ongoing"}, {"id": "s_1796201759885", "clientId": "c_1796201636645", "name": "Ramalingam Nagar", "workDesc": "Compund Railing", "siteSupervisor": "Er. Mohamed Sheik Meeran", "estimateAmount": 18850, "advancePaid": 0, "advanceNote": "Initial Advance", "wastagePct": 10, "wastageAmt": 0, "date": "2026-12-02", "paymentHistory": [], "status": "Ongoing"}, {"id": "s_1796139053791", "clientId": "c_1795715503888", "name": "Jeba Garden", "workDesc": "Staircase & open Gril & saftey door", "estimateAmount": 45000, "advancePaid": 0, "advanceNote": "IMPS/paid 20000Rs. (4500Rs. ktc Nagar )", "wastagePct": 0, "wastageAmt": 0, "date": "2026-12-01", "paymentHistory": [], "status": "Ongoing", "dimension": "", "clientContractAmount": 45000, "clientContractType": "FIXED"}, {"id": "s_1796062381415", "clientId": "c_1795715503888", "name": "KTC nagar", "workDesc": "Top roof coil sheet", "estimateAmount": 4500, "advancePaid": 0, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-11-30", "paymentHistory": [{"id": "sp_1796139874541", "date": "2026-12-01", "amount": 0, "modeNote": "IMPS"}], "status": "Ongoing"}, {"id": "s_1795878716530", "clientId": "c_1795715503888", "name": "Opening Balance / Old Sites Pending", "workDesc": "Opening Balance / Old Sites Pending", "estimateAmount": 64000, "advancePaid": 60000, "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0, "date": "2026-11-28", "paymentHistory": [{"id": "sp_1795883102238", "date": "2026-11-28", "amount": 8000, "modeNote": "IMPS"}, {"id": "sp_1797406200651", "date": "2026-11-25", "amount": 7000, "modeNote": "IMPS"}, {"id": "sp_1797406562651", "date": "2026-11-30", "amount": 10000, "modeNote": "IMPS"}, {"id": "sp_1797406588018", "date": "2026-12-01", "amount": 10000, "modeNote": "IMPS"}, {"id": "sp_1797406613711", "date": "2026-12-05", "amount": 10000, "modeNote": "IMPS"}, {"id": "sp_1797406658024", "date": "2026-12-09", "amount": 15000, "modeNote": "Cash"}], "status": "Ongoing"}, {"id": "s_1795709593945", "clientId": "c_1795709553643", "name": "Thikka street /melapalayam", "workDesc": "Compund Gate", "estimateAmount": 18000, "advancePaid": 19260, "date": "2026-11-24", "status": "Ongoing", "paymentHistory": [{"id": "sp_init_s_1795709593945", "date": "2026-11-24", "amount": 8000, "modeNote": "Initial Advance"}, {"id": "sp_1796047477525", "date": "2026-11-30", "amount": 11260, "modeNote": "Cash"}], "advanceNote": "Initial Advance", "wastagePct": 0, "wastageAmt": 0}, {"id": "s_1795709263496", "clientId": "c_1795709218359", "name": "Melapalayam", "workDesc": "Gp weld mesh", "estimateAmount": 30000, "advancePaid": 15000, "date": "2026-11-23", "status": "Ongoing", "paymentHistory": [{"id": "sp_init_s_1795709263496", "date": "2026-11-23", "amount": 15000, "modeNote": "Initial Advance"}]}, {"id": "s_1795707765618", "clientId": "c_1795707685266", "name": "NGO COLONY", "workDesc": "Shed work", "estimateAmount": 590000, "advancePaid": 350000, "date": "2026-11-05", "status": "Ongoing", "paymentHistory": [{"id": "sp_init_s_1795707765618", "date": "2026-11-05", "amount": 350000, "modeNote": "Initial Advance"}]}], "bills": [{"id": "b_1797083799910", "billNo": "SM-113", "type": "FINAL DELIVERY BILL", "clientId": "c_1797083689439", "siteId": "s_1797083799910", "date": "2026-12-12", "items": [{"desc": "WELDMESH", "unit": "Nos", "qty": 1, "rate": 27000.0, "amount": 27000.0}], "totalWeightKg": 0, "totalAmount": 27000.0, "discount": 0, "paid": 27000.0, "paidMode": "Advance + Settled", "payments": [{"id": "sp_1797083799908", "date": "2026-12-12", "amount": 15000, "modeNote": "Gpay"}, {"id": "bp_settle_1797083799910", "date": "2026-12-18", "amount": 12000.0, "mode": "Settled (No Double Cash)", "syncedFromSite": true}], "settledInV76_22": true}, {"id": "b_1797422537910", "billNo": "SM-112", "type": "FINAL DELIVERY BILL", "clientId": "c_1796739102889", "siteId": "s_1797422282515", "date": "2026-12-16", "paid": 5000, "discount": 0, "paidMode": "Cash", "totalWeightKg": 68.9, "totalAmount": 10879, "payments": [{"id": "bp_1797422537910", "date": "2026-12-16", "amount": 5000, "mode": "Cash"}], "items": [{"desc": "Saftey door", "unit": "Kg", "qty": 56.4, "rate": 110, "amount": 6204}, {"desc": "2*3 ventilator", "unit": "Kg", "qty": 12.5, "rate": 110, "amount": 1375}, {"desc": "Transport", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300}, {"desc": "Old bill balance", "unit": "Nos", "qty": 1, "rate": 3000, "amount": 3000}]}, {"id": "b_1797336475185", "billNo": "SM-111", "type": "FINAL DELIVERY BILL", "clientId": "c_1796201636645", "siteId": "s_1797329013961", "date": "2026-12-15", "paid": 0, "discount": 0, "paidMode": "", "totalWeightKg": 2, "totalAmount": 7475, "payments": [], "items": [{"desc": "Cloth Stand -L Type", "unit": "Nos", "qty": 2, "rate": 1000, "amount": 2000}, {"desc": "Cloth Stand Straight Type", "unit": "Kg", "qty": 2, "rate": 750, "amount": 1500}, {"desc": "Polycarpanate sheet", "unit": "Sq.ft", "qty": 15, "rate": 85, "amount": 1275}, {"desc": "Site Fitting Labours", "unit": "Nos", "qty": 2, "rate": 1200, "amount": 2400}, {"desc": "Mechine Rent", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300}]}, {"id": "b_1797070099670", "billNo": "SM-110", "type": "FINAL DELIVERY BILL", "clientId": "c_1796739102889", "clientName": "Jainudeen", "siteId": "s_1796739528100", "siteName": "Akbar street, melapalayam", "date": "2026-12-12", "items": [{"desc": "Side closing Colling sheet", "unit": "Sq.ft", "qty": 336, "rate": 100, "amount": 33600}, {"desc": "Top roofing sheet", "unit": "Sq.ft", "qty": 60, "rate": 130, "amount": 7800}, {"desc": "Old Shed Fitting", "unit": "Nos", "qty": 1, "rate": 2500, "amount": 2500}, {"desc": "Doors Alteration work", "unit": "Nos", "qty": 1, "rate": 1500, "amount": 1500}, {"desc": "roofing sheet", "unit": "Nos", "qty": 18, "rate": 2430, "amount": 43740}], "totalAmount": 45000, "totalWeightKg": 0, "paid": 20000, "paidMode": "GPay", "payments": [{"id": "bp_1797082211129", "date": "2026-12-12", "amount": 20000, "mode": "GPay"}], "lastPaidDate": "2026-12-12", "discount": 2000}, {"id": "b_1796910926441", "billNo": "SM-109", "type": "FINAL DELIVERY BILL", "clientId": "c_1796207335958", "siteId": "s_1796207468014", "date": "2026-12-10", "paid": 10000, "paidMode": "Cash", "items": [{"desc": "BALCONY", "unit": "Kg", "qty": 264.8, "rate": 130, "amount": 34424}, {"desc": "Open Gril", "unit": "Kg", "qty": 31.4, "rate": 110, "amount": 3454}, {"desc": "Site Fitting Labour", "unit": "Nos", "qty": 4, "rate": 1500, "amount": 6000}], "totalWeightKg": 296.2, "totalAmount": 43878, "payments": [{"id": "bp_sync_b_1796910926441", "date": "2026-12-10", "amount": 10000.0, "mode": "Cash"}]}, {"id": "b_1796909855339", "billNo": "SM-108", "type": "FINAL DELIVERY BILL", "clientId": "c_1796634572585", "siteId": "s_1796635364761", "date": "2026-12-10", "paid": 10000, "paidMode": "", "items": [{"desc": "Transport", "unit": "Nos", "qty": 1, "rate": 500, "amount": 500}, {"desc": "Sheet Door (, Melatheru )", "unit": "Kg", "qty": 163.65, "rate": 130, "amount": 21274.5}, {"desc": "Ventilator", "unit": "Kg", "qty": 14.8, "rate": 110, "amount": 1628}, {"desc": "Sheet Door (Bangalappa Nagar )", "unit": "Kg", "qty": 52.75, "rate": 130, "amount": 6857.5}, {"desc": "Outer steps", "unit": "Kg", "qty": 17.85, "rate": 110, "amount": 1963.5000000000002}], "totalWeightKg": 249.05, "totalAmount": 32223.5, "payments": [{"id": "bp_sync_b_1796909855339", "date": "2026-12-10", "amount": 10000.0, "mode": "Paid"}]}, {"id": "b_1796814695139", "billNo": "SM-107", "type": "FINAL DELIVERY BILL", "clientId": "c_1796299014345", "clientName": "Arasan interior and Exterior work", "siteId": "s_1796299173618", "siteName": "Vallalar Nagar / Ktc Nagar", "date": "2026-12-10", "items": [{"desc": "Saftey door &Clyde box", "unit": "Kg", "qty": 132.2, "rate": 120, "amount": 15864}, {"desc": "Handrail", "unit": "Running Ft", "qty": 45, "rate": 650, "amount": 29250}, {"desc": "Site Fitting Labours", "unit": "Nos", "qty": 3, "rate": 1200, "amount": 3600}], "totalAmount": 48714, "totalWeightKg": 132.2, "paid": 10000, "paidMode": "", "payments": [{"id": "bp_sync_b_1796814695139", "date": "2026-12-10", "amount": 10000.0, "mode": "Paid"}]}, {"id": "b_1796745457225", "billNo": "SM-106", "type": "FINAL DELIVERY BILL", "clientId": "c_1796739119307", "siteId": "s_1796739477872", "date": "2026-12-08", "paid": 12000, "paidMode": "", "items": [{"desc": "Shed work", "unit": "Sq.ft", "qty": 152, "rate": 125, "amount": 19000}], "totalWeightKg": 0, "totalAmount": 19000, "payments": [{"id": "bp_sync_b_1796745457225", "date": "2026-12-08", "amount": 12000.0, "mode": "Paid"}]}, {"id": "b_1796302511201", "billNo": "SM-105", "type": "FINAL DELIVERY BILL", "clientId": "c_1796201636645", "siteId": "s_1796201759885", "date": "2026-12-03", "paid": 15000, "paidMode": "NEFT", "items": [{"desc": "Compund Railing", "unit": "Kg", "qty": 138.2, "rate": 130, "amount": 17966}, {"desc": "Site Fitting Labours", "unit": "Nos", "qty": 2, "rate": 1200, "amount": 2400}, {"desc": "Machines Rent", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300}], "totalWeightKg": 138.2, "totalAmount": 20666, "payments": [{"id": "bp_sync_b_1796302511201", "date": "2026-12-03", "amount": 15000.0, "mode": "NEFT"}]}, {"id": "b_1796289362844", "billNo": "SM-104", "type": "FINAL DELIVERY BILL", "clientId": "c_1796201636645", "siteId": "s_1796289059075", "date": "2026-12-03", "paid": 2000, "paidMode": "NEFT", "items": [{"desc": "Cloth Stand with Fitting", "unit": "Nos", "qty": 2, "rate": 1000, "amount": 2000}], "totalWeightKg": 0, "totalAmount": 2000, "payments": [{"id": "bp_sync_b_1796289362844", "date": "2026-12-03", "amount": 2000.0, "mode": "NEFT"}]}, {"id": "b_1796139988327", "billNo": "SM-107-A", "type": "FINAL DELIVERY BILL", "clientId": "c_1795715503888", "siteId": "s_1796062381415", "date": "2026-12-01", "paid": 0, "paidMode": "", "items": [{"desc": "Roofing coil sheet", "unit": "Nos", "qty": 1, "rate": 4500, "amount": 4500}], "totalWeightKg": 0, "totalAmount": 4500}, {"id": "b_1796034360487", "billNo": "SM-102", "type": "FINAL DELIVERY BILL", "clientId": "c_1795709553643", "siteId": "s_1795709593945", "date": "2026-11-30", "paid": 0, "paidMode": "", "items": [{"desc": "Handle & Half Ball", "unit": "Nos", "qty": 1, "rate": 800, "amount": 800}, {"desc": "Petrol / Auto / Transport - Kaja bhai", "unit": "Nos", "qty": 1, "rate": 300, "amount": 300}, {"desc": "Site Fitting Labours", "unit": "Nos", "qty": 1, "rate": 3000, "amount": 3000}, {"desc": "PIPE GATE", "unit": "Kg", "qty": 104, "rate": 130, "amount": 13520}, {"desc": "Laser design", "unit": "Sq.ft", "qty": 8, "rate": 170, "amount": 1360}, {"desc": "12.M.M square Rod", "unit": "Kg", "qty": 4, "rate": 70, "amount": 280}], "totalWeightKg": 108, "totalAmount": 19260}, {"id": "b_1795798882286", "billNo": "SM-101", "type": "FINAL DELIVERY BILL", "clientId": "c_1795709218359", "siteId": "s_1795709263496", "date": "2026-11-27", "paid": 15000, "items": [{"desc": "WELDMESH frame work", "unit": "Nos", "qty": 1, "rate": 30000, "amount": 30000}], "totalWeightKg": 0, "totalAmount": 30000, "payments": [{"id": "bp_sync_b_1795798882286", "date": "2026-11-27", "amount": 15000.0, "mode": "Paid"}]}], "purchases": [{"id": "pur_1797329160340", "supplier": "Red sea", "date": "2026-12-15", "siteId": "s_1797329013961", "status": "Paid", "totalWeightKg": 0, "totalAmount": 1020, "items": [{"name": "Polycarpanate sheet clear 2M.M", "unit": "Sq.ft", "nos": 1, "rawQty": 12, "qty": 12, "rate": 85, "amount": 1020}]}, {"id": "pur_1797243300908", "supplier": "VVM Roofing sheet", "date": "2026-12-14", "siteId": "s_1796207468014", "isClientSitePurchase": true, "status": "Paid", "billPhoto": "", "totalWeightKg": 0, "totalAmount": 1360, "items": [{"name": "Coil sheet L type [1.6mm (16G)]", "gauge": "1.6mm (16G)", "unit": "Running Ft", "nos": 10, "rawQty": 1, "qty": 10, "rate": 136, "amount": 1360}]}, {"id": "pur_1797068868295", "supplier": "Red sea", "date": "2026-12-12", "siteId": "s_1796739528100", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "Roofing sheet", "spec": "", "unit": "Running Ft", "nos": 0, "rawQty": 18, "qty": 18, "rate": 135, "amount": 2430}], "totalWeightKg": 0, "totalAmount": 2430}, {"id": "pur_1796970404473", "supplier": "Red sea", "date": "2026-12-11", "siteId": "s_1796815720106", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "MS Pipe 3x1.5", "spec": "", "unit": "Kg", "nos": 8, "rawQty": 15, "qty": 120, "rate": 78, "amount": 9360}], "totalWeightKg": 120, "totalAmount": 9360}, {"id": "pur_1796970354862", "supplier": "Red sea", "date": "2026-12-11", "siteId": "s_1796289850886", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "MS 2\"Round Pipe", "spec": "18G (1.2mm)", "unit": "Kg", "nos": 2, "rawQty": 12, "qty": 24, "rate": 73, "amount": 1752}], "totalWeightKg": 24, "totalAmount": 1752}, {"id": "pur_1796741260537", "supplier": "VVM Roofing sheet", "date": "2026-12-08", "siteId": "s_1796739528100", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "Roofing sheet 4ft", "unit": "Running Ft", "nos": 104, "rawQty": 0, "qty": 104, "rate": 125, "amount": 13000}], "totalWeightKg": 0, "totalAmount": 13000}, {"id": "pur_1796740112177", "supplier": "Jumana", "date": "2026-12-08", "siteId": "s_1796739477872", "status": "Paid", "creditPayments": [{"id": "cp_1797084186241", "date": "2026-12-12", "amount": 6624, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "Roofing sheet", "unit": "Running Ft", "nos": 48, "rawQty": 0, "qty": 48, "rate": 138, "amount": 6624}], "totalWeightKg": 0, "totalAmount": 6624}, {"id": "pur_1796724249102", "supplier": "Red sea", "date": "2026-12-08", "siteId": "STOCK", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "MS Pipe 1.5x1.5", "unit": "Kg", "nos": 18, "rawQty": 8.5, "qty": 153, "rate": 78, "amount": 11934}, {"name": "GP 1 X 1 5.5 KGS", "unit": "Kg", "nos": 6, "rawQty": 5.5, "qty": 33, "rate": 80, "amount": 2640}, {"name": "25*6 Flat", "unit": "Kg", "nos": 1, "rawQty": 12, "qty": 12, "rate": 72, "amount": 864}, {"name": "35*6 Angle", "unit": "Kg", "nos": 2, "rawQty": 36, "qty": 72, "rate": 72, "amount": 5184}], "totalWeightKg": 270, "totalAmount": 20622}, {"id": "pur_1796635784555", "supplier": "Maharaja metal", "date": "2026-12-07", "siteId": "STOCK", "status": "Paid", "creditPayments": [{"id": "scp_1796715902424", "date": "2026-12-08", "amount": 5040, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "CR Sheet", "unit": "Kg", "nos": 1, "rawQty": 48, "qty": 48, "rate": 105, "amount": 5040}], "totalWeightKg": 48, "totalAmount": 5040}, {"id": "pur_1796532336883", "supplier": "Kani", "date": "2026-12-06", "siteId": "STOCK", "status": "Paid", "creditPayments": [], "billPhoto": "", "items": [{"name": "MS Pipe 3x1.5", "unit": "Kg", "nos": 1, "rawQty": 14, "qty": 14, "rate": 81, "amount": 1134}, {"name": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "nos": 6, "rawQty": 7, "qty": 42, "rate": 75, "amount": 3150}], "totalWeightKg": 56, "totalAmount": 4284}, {"id": "pur_1796465465309", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "STOCK", "status": "Credit", "creditPayments": [], "billPhoto": "", "items": [{"name": "35*6 Angle", "unit": "Kg", "nos": 5, "rawQty": 18, "qty": 90, "rate": 70, "amount": 6300}, {"name": "25*6 Angle", "unit": "Kg", "nos": 6, "rawQty": 10.5, "qty": 63, "rate": 70, "amount": 4410}, {"name": "25*6 Flat", "unit": "Kg", "nos": 2, "rawQty": 12, "qty": 24, "rate": 70, "amount": 1680}], "totalWeightKg": 177, "totalAmount": 12390}, {"id": "pur_1796465314346", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "s_1796289850886", "status": "Credit", "creditPayments": [], "billPhoto": "", "items": [{"name": "G.I. Pipe Round 3\"", "unit": "Kg", "nos": 4, "rawQty": 22, "qty": 88, "rate": 115, "amount": 10120}, {"name": "MS Plate 8\"*8\"", "unit": "Nos", "nos": 14, "rawQty": 1, "qty": 14, "rate": 93, "amount": 1302}], "totalWeightKg": 88, "totalAmount": 11422}, {"id": "pur_1796465086092", "supplier": "Fathima Traders", "date": "2026-12-05", "siteId": "s_1796289850886", "status": "Credit", "creditPayments": [], "billPhoto": "", "items": [{"name": "MS 2\"Round Pipe", "unit": "Kg", "nos": 15, "rawQty": 14, "qty": 210, "rate": 73, "amount": 15330}, {"name": "MS 1.5\"Round Pipe", "unit": "Kg", "nos": 32, "rawQty": 11, "qty": 352, "rate": 73, "amount": 25696}], "totalWeightKg": 562, "totalAmount": 41026}, {"id": "pur_1796299535934", "supplier": "Arasan interior", "date": "2026-12-03", "siteId": "STOCK", "status": "Credit", "creditPayments": [], "billPhoto": "", "items": [{"name": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "nos": 20, "qty": 130, "rate": 78, "amount": 10140}, {"name": "2.5 X 1.5 PIPE 16 KGS", "unit": "Kg", "nos": 2, "qty": 32, "rate": 76, "amount": 2432}, {"name": "MS Pipe 1.5x1.5", "unit": "Kg", "nos": 3, "qty": 31.5, "rate": 78, "amount": 2457}], "totalWeightKg": 193.5, "totalAmount": 15029}, {"id": "pur_1796144003285", "supplier": "Red sea", "date": "2026-12-01", "siteId": "STOCK", "status": "Paid", "creditPayments": [{"id": "scp_1796478444218_1", "date": "2026-12-05", "amount": 18337.6, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "MS Pipe 3x1.5", "unit": "Kg", "nos": 5, "rawQty": 15.2, "qty": 76, "rate": 78, "amount": 5928}, {"name": "MS Pipe 1.5x0.75", "unit": "Kg", "nos": 10, "rawQty": 6.5, "qty": 65, "rate": 78, "amount": 5070}, {"name": "MS Pipe 1.5x1.5", "unit": "Kg", "nos": 3, "rawQty": 8.4, "qty": 25.200000000000003, "rate": 78, "amount": 1965.6000000000001}, {"name": "MS Pipe 3x1", "unit": "Kg", "nos": 5, "rawQty": 13.78, "qty": 68.89999999999999, "rate": 78, "amount": 5374.199999999999}], "totalWeightKg": 235.09999999999997, "totalAmount": 18337.8}, {"id": "pur_1796030908347", "supplier": "Red sea", "date": "2026-11-28", "siteId": "STOCK", "status": "Paid", "creditPayments": [{"id": "scp_1796060151597_0", "date": "2026-11-30", "amount": 1716, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "qty": 22, "rate": 78, "amount": 1716}], "totalWeightKg": 22, "totalAmount": 1716}, {"id": "pur_1795867157243", "supplier": "Red sea", "date": "2026-11-28", "siteId": "STOCK", "status": "Paid", "creditPayments": [{"id": "scp_1796060151597_1", "date": "2026-11-30", "amount": 359, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "BEST ARC Welding Rod (Shop Use)", "unit": "Nos", "qty": 1, "rate": 359, "amount": 359}], "totalWeightKg": 0, "totalAmount": 359}, {"id": "pur_1795864467974", "supplier": "Red sea", "date": "2026-11-28", "siteId": "s_1795709593945", "status": "Paid", "creditPayments": [{"id": "scp_1796060151597_2", "date": "2026-11-30", "amount": 5209.4, "note": "Gpay"}], "billPhoto": "", "items": [{"name": "2.5 X 1.5 PIPE 16 KGS", "unit": "Kg", "qty": 35.4, "rate": 76, "amount": 2690.4}, {"name": "3 X 1 PIPE 14 KGS", "unit": "Kg", "qty": 27.5, "rate": 76, "amount": 2090}, {"name": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "qty": 5.5, "rate": 78, "amount": 429}], "totalWeightKg": 68.4, "totalAmount": 5209.4}, {"id": "pur_1795864385662", "supplier": "Red sea", "date": "2026-11-28", "siteId": "s_1795709263496", "status": "Paid", "billPhoto": "", "items": [{"name": "GP 1.5 X 1.5 8 KGS", "unit": "Kg", "qty": 64.4, "rate": 98, "amount": 6311.200000000001}, {"name": "GP 2.5 X 1.5 11 KGS", "unit": "Kg", "qty": 10.1, "rate": 98, "amount": 989.8}, {"name": "GP 1 X 1 5.5 KGS", "unit": "Kg", "qty": 10.5, "rate": 98, "amount": 1029}], "totalWeightKg": 85, "totalAmount": 8330, "creditPayments": [{"id": "scp_1796060151597_3", "date": "2026-11-30", "amount": 8329.6, "note": "Gpay"}, {"id": "scp_1796478444218_0", "date": "2026-12-05", "amount": 0.3999999999996362, "note": "Gpay"}]}, {"id": "pur_1795851373925", "supplier": "Safi Traders", "date": "2026-11-28", "siteId": "s_1795709593945", "status": "Paid", "billPhoto": "", "items": [{"name": "M.S- Laser Cutting design 2MM", "unit": "Sq.ft", "qty": 8, "rate": 170, "amount": 1360}], "totalWeightKg": 0, "totalAmount": 1360}, {"id": "pur_1795790314341", "supplier": "Safi Traders", "date": "2026-11-23", "siteId": "s_1795709263496", "status": "Paid", "billPhoto": "", "items": [{"name": "GI 1*1 Weld Mesh", "unit": "Nos", "qty": 1, "rate": 6000, "amount": 6000}], "totalWeightKg": 0, "totalAmount": 6000}, {"id": "pur_1795708469583", "supplier": "Safi Traders", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "billPhoto": "", "items": [{"name": "Plat", "unit": "Nos", "qty": 1, "rate": 8500, "amount": 8500}], "totalWeightKg": 0, "totalAmount": 8500}, {"id": "pur_1795708430785", "supplier": "Jonson Hardware", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "billPhoto": "", "items": [{"name": "Bed bold & Plat", "unit": "Nos", "qty": 1, "rate": 19000, "amount": 19000}], "totalWeightKg": 0, "totalAmount": 19000}, {"id": "pur_1795708180342", "supplier": "Senthur Traders", "date": "2026-11-26", "siteId": "s_1795707765618", "status": "Paid", "billPhoto": "", "items": [{"name": "SAL I BEEM", "unit": "Kg", "qty": 735.5, "rate": 88, "amount": 64724}], "totalWeightKg": 735.5, "totalAmount": 64724}, {"id": "pur_1795708026734", "supplier": "Jayam Metal", "date": "2026-11-23", "siteId": "s_1795707765618", "status": "Paid", "billPhoto": "", "items": [{"name": "3*1.5 &2.5*1.5&1.5*1.5&1.5*0.75TATA MS Pipe", "unit": "Kg", "qty": 1446.5, "rate": 94, "amount": 135971}], "totalWeightKg": 1446.5, "totalAmount": 135971}], "stockAllocations": [{"id": "sa_1796910823207", "date": "2026-12-10", "siteId": "s_1796207468014", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 250, "rate": 76, "amount": 19000}, {"id": "sa_1796909601573", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "CR Sheet", "unit": "Kg", "qty": 32, "rate": 105, "amount": 3360}, {"id": "sa_1796909490228", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "35*6 Angle", "unit": "Kg", "qty": 28, "rate": 73, "amount": 2044}, {"id": "sa_1796909438766", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "25*6 Flat", "unit": "Kg", "qty": 28, "rate": 70, "amount": 1960}, {"id": "sa_1796909421925", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "25*6 Flat", "unit": "Kg", "qty": 50, "rate": 75, "amount": 3750}, {"id": "sa_1796909393392", "date": "2026-12-10", "siteId": "s_1796635364761", "itemName": "CR Sheet", "unit": "Kg", "qty": 48, "rate": 105, "amount": 5040}, {"id": "sa_1796883238596", "date": "2026-12-10", "siteId": "s_1796739528100", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 120, "rate": 78, "amount": 9360}, {"id": "sa_1796814492550", "date": "2026-12-09", "siteId": "s_1796299173618", "itemName": "1 X 1 PIPE 5.5 KGS", "unit": "Kg", "qty": 112, "rate": 78, "amount": 8736}, {"id": "sa_1796814450594", "date": "2026-12-09", "siteId": "s_1796299173618", "itemName": "Mixed Stock (Pipe / Angle / Rod)", "unit": "Kg", "qty": 132.2, "rate": 75, "amount": 9915}, {"id": "sa_1796740184618", "date": "2026-12-08", "siteId": "s_1796739477872", "itemName": "MS Pipe 1.5x1.5", "unit": "Kg", "qty": 45, "rate": 78, "amount": 3510}, {"id": "sa_1796302434904", "date": "2026-12-03", "siteId": "s_1796201759885", "itemName": "MS Pipe 1.5x0.75", "unit": "Kg", "qty": 52, "rate": 78, "amount": 4056}, {"id": "sa_1796302343779", "date": "2026-12-03", "siteId": "s_1796201759885", "itemName": "MS Pipe 3x1.5", "unit": "Kg", "qty": 30, "rate": 78, "amount": 2340}, {"id": "sa_1796138930527", "date": "2026-12-01", "siteId": "s_1796062381415", "itemName": "Ktc Nagar colil sheet", "unit": "Nos", "qty": 1, "rate": 4500, "amount": 4500}], "workers": [{"id": "w_1795708715958", "name": "Rasool", "phone": "8122402926", "dailyWage": 1200, "lastClosedDate": "2026-12-13"}, {"id": "w_1796028836886", "name": "Arun", "phone": "8682894485", "dailyWage": 1400, "loanBalance": 4200, "weeklyLoanCut": 0, "lastClosedDate": "2026-12-12", "loanOpeningBalance": 5000, "loanRecoveryTotal": 800, "loanRecoveryNote": "Rs.800 recovered from weekly salary; Rs.4,200 loan remains", "v65PayrollCorrectionApplied": true}, {"id": "wrk_1796975518338", "name": "Mydeen", "phone": "+919363290219", "dailyWage": 1200, "loanBalance": 10000, "weeklyLoanCut": 0, "lastClosedDate": "2026-12-12"}], "attendance": [{"id": "att_1797341513464_j68", "workerId": "w_1796028836886", "date": "2026-12-15", "status": "ABSENT", "siteId": "s_1796139053791", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1797339273512_u4f", "workerId": "w_1795708715958", "date": "2026-12-15", "status": "PRESENT", "siteId": "s_1796815720106", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1797339265995_h91", "workerId": "wrk_1796975518338", "date": "2026-12-15", "status": "PRESENT", "siteId": "s_1796815720106", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1797238094711_e1g", "workerId": "wrk_1796975518338", "date": "2026-12-14", "status": "PRESENT", "siteId": "s_1796815720106", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1797238085999_4ys", "workerId": "w_1796028836886", "date": "2026-12-14", "status": "PRESENT", "siteId": "s_1796139053791", "workNote": "Open Gril &Safety door", "otHours": 0, "otAmount": 0}, {"id": "att_1797237996230_wh7", "workerId": "w_1795708715958", "date": "2026-12-14", "status": "PRESENT", "siteId": "s_1796815720106", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1795708731122_kusg", "workerId": "w_1795708715958", "date": "2026-11-23", "status": "PRESENT"}, {"id": "att_1795708734928_7jzb", "workerId": "w_1795708715958", "date": "2026-11-24", "status": "PRESENT"}, {"id": "att_1795708739251_ncyi", "workerId": "w_1795708715958", "date": "2026-11-25", "status": "PRESENT"}, {"id": "att_1795708743131_b2za", "workerId": "w_1795708715958", "date": "2026-11-26", "status": "PRESENT"}, {"id": "att_1795789838747_q2le", "workerId": "w_1795708715958", "date": "2026-11-27", "status": "PRESENT", "siteId": "s_1795709263496", "workNote": ""}, {"id": "att_1795843809128_dquv", "workerId": "w_1795708715958", "date": "2026-11-28", "status": "HALF", "siteId": "s_1795709593945", "workNote": ""}, {"id": "att_1796028886529_qzoh", "workerId": "w_1795708715958", "date": "2026-11-30", "status": "PRESENT", "siteId": "s_1795709593945", "workNote": "Gate Fittings Site"}, {"id": "att_1796028904327_eogd", "workerId": "w_1796028836886", "date": "2026-11-30", "status": "PRESENT", "siteId": "s_1795709593945", "workNote": "Gate Fittings Site"}, {"id": "att_1796048616564_kogy", "workerId": "w_1796028836886", "date": "2026-11-29", "status": "ABSENT", "siteId": "GENERAL", "workNote": ""}, {"id": "att_1796139169009_3m6z", "workerId": "w_1795708715958", "date": "2026-12-01", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Shutter &gate sheet"}, {"id": "att_1796139260876_pyq7", "workerId": "w_1796028836886", "date": "2026-12-01", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Shutter &gate sheet"}, {"id": "att_1796219995144_kon8", "workerId": "w_1795708715958", "date": "2026-12-02", "status": "PRESENT", "siteId": "s_1796201759885", "workNote": "Ramalingam Nagar work"}, {"id": "att_1796220033969_4zwj", "workerId": "w_1796028836886", "date": "2026-12-02", "status": "PRESENT", "siteId": "s_1796201759885", "workNote": "Ramalingam Nagar work"}, {"id": "att_1796298919124_vz41", "workerId": "w_1795708715958", "date": "2026-12-03", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796304659590_oz4u", "workerId": "w_1796028836886", "date": "2026-12-03", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796391224070_ljey", "workerId": "w_1796028836886", "date": "2026-12-04", "status": "ABSENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796391229743_xei2", "workerId": "w_1795708715958", "date": "2026-12-04", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796453337583_pcuu", "workerId": "w_1795708715958", "date": "2026-12-05", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796453420770_s7nn", "workerId": "w_1796028836886", "date": "2026-12-05", "status": "ABSENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796652187071_2xfg", "workerId": "w_1795708715958", "date": "2026-12-07", "status": "PRESENT", "siteId": "GENERAL", "workNote": "Ongoing Work"}, {"id": "att_1796652215131_v3vp", "workerId": "w_1796028836886", "date": "2026-12-07", "status": "PRESENT", "siteId": "s_1796635364761", "workNote": "Ongoing Work"}, {"id": "att_1796721640426_bnp1", "workerId": "w_1795708715958", "date": "2026-12-08", "status": "PRESENT", "siteId": "s_1796739477872", "workNote": ""}, {"id": "att_1796721657107_3lrw", "workerId": "w_1796028836886", "date": "2026-12-08", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Cylinder box"}, {"id": "att_1796813643425_cukx", "workerId": "w_1795708715958", "date": "2026-12-09", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Site Fitting Door & Hand railing"}, {"id": "att_1796813669889_fvzx", "workerId": "w_1796028836886", "date": "2026-12-09", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Site Fitting Door & Hand railing"}, {"id": "att_1796899233217_7vyc", "workerId": "w_1795708715958", "date": "2026-12-10", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": "Handrail work"}, {"id": "att_1796899243441_m6al", "workerId": "w_1796028836886", "date": "2026-12-10", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": ""}, {"id": "att_1796975455399_7nal", "workerId": "w_1795708715958", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": ""}, {"id": "att_1796975548694_pzu6", "workerId": "w_1796028836886", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": ""}, {"id": "att_1796975556845_yoss", "workerId": "wrk_1796975518338", "date": "2026-12-11", "status": "PRESENT", "siteId": "s_1796299173618", "workNote": ""}, {"id": "att_1797068618591_pmk8", "workerId": "w_1795708715958", "date": "2026-12-12", "status": "PRESENT", "siteId": "GENERAL", "workNote": ""}, {"id": "att_1797068624276_a7or", "workerId": "w_1796028836886", "date": "2026-12-12", "status": "ABSENT", "siteId": "GENERAL", "workNote": ""}, {"id": "att_1797068644718_gyzh", "workerId": "wrk_1796975518338", "date": "2026-12-12", "status": "PRESENT", "siteId": "s_1796207468014", "workNote": "Site Fitting work"}], "wagePayments": [{"id": "wp_1797345273452", "workerId": "w_1796028836886", "siteId": "s_1796139053791", "date": "2026-12-15", "note": "Evening / Daily Advance", "amount": 1000}, {"id": "wp_1797341529665", "workerId": "wrk_1796975518338", "siteId": "s_1796815720106", "date": "2026-12-15", "note": "Evening / Daily Advance", "amount": 1000}, {"id": "wp_1797341505299", "workerId": "w_1795708715958", "siteId": "s_1796815720106", "date": "2026-12-15", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1797257695892", "workerId": "wrk_1796975518338", "siteId": "s_1796815720106", "date": "2026-12-14", "note": "Advance (Present)", "amount": 1000}, {"id": "wp_1797257685666", "workerId": "w_1795708715958", "siteId": "s_1796815720106", "date": "2026-12-14", "note": "Advance (Present)", "amount": 500}, {"id": "wp_1797083172921_extra", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-12", "note": "Extra Advance (After Close)", "amount": 2000}, {"id": "wp_1797083160610_close", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-12", "note": "Saturday Weekly Close", "amount": 3000}, {"id": "wp_1797082986172_8cx", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-12", "note": "Full Salary Due Paid", "amount": 4700}, {"id": "wp_1797082380448_bre", "workerId": "wrk_1796975518338", "siteId": "GENERAL", "date": "2026-12-12", "note": "Full Salary Due Paid", "amount": 1900}, {"id": "wp_1796997051803_adv", "workerId": "wrk_1796975518338", "siteId": "s_1796299173618", "date": "2026-12-11", "note": "Evening / Today Advance", "amount": 500}, {"id": "wp_1796997032919", "workerId": "w_1796028836886", "siteId": "s_1796299173618", "date": "2026-12-09", "note": "", "amount": 500}, {"id": "wp_1796996794867", "workerId": "w_1795708715958", "siteId": "s_1796299173618", "date": "2026-12-09", "note": "", "amount": 500}, {"id": "wp_1796996121155_adv", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-11", "note": "Evening / Today Advance", "amount": 500}, {"id": "wp_1796911970931_adv", "workerId": "w_1796028836886", "siteId": "s_1796299173618", "date": "2026-12-10", "note": "Evening / Today Advance", "amount": 500}, {"id": "wp_1796911965583_adv", "workerId": "w_1795708715958", "siteId": "s_1796299173618", "date": "2026-12-10", "note": "Handrail work", "amount": 500}, {"id": "wp_1796740876485_adv", "workerId": "w_1795708715958", "siteId": "s_1796739477872", "date": "2026-12-08", "note": "Evening / Today Advance", "amount": 500}, {"id": "wp_1796740813514_adv", "workerId": "w_1796028836886", "siteId": "s_1796635364761", "date": "2026-12-07", "note": "Ongoing Work", "amount": 500}, {"id": "wp_1796740416637_adv", "workerId": "w_1796028836886", "siteId": "s_1796299173618", "date": "2026-12-08", "note": "Cylinder box", "amount": 2500}, {"id": "wp_1796652203356_adv", "workerId": "w_1795708715958", "siteId": "s_1796635364761", "date": "2026-12-07", "note": "Today Advance (Ongoing Work)", "amount": 500}, {"id": "wp_1796478627409_dclose", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-05", "note": "Saturday Weekly Close", "amount": 3100}, {"id": "wp_1796478170183_close", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-05", "note": "Saturday Weekly Close", "amount": 4700}, {"id": "wp_1796453420770_adv", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-05", "note": "Today Advance (Ongoing Work)", "amount": 500}, {"id": "wp_1796391241898_adv", "workerId": "w_1795708715958", "siteId": "s_1796299173618", "date": "2026-12-04", "note": "Today Advance (Ongoing Work)", "amount": 500}, {"id": "wp_1796304659590_adv", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-03", "note": "Today Advance (Ongoing Work)", "amount": 500}, {"id": "wp_1796304655010_adv", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-03", "note": "Today Advance (Ongoing Work)", "amount": 500}, {"id": "wp_1796220038328_adv", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-02", "note": "Today Advance (Ramalingam Nagar work)", "amount": 500}, {"id": "wp_1796220000939_adv", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-02", "note": "Today Advance (Ramalingam Nagar work)", "amount": 500}, {"id": "wp_1796139279389", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-12-01", "note": "Shutter &gate sheet", "amount": 500}, {"id": "wp_1796139217879", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-12-01", "note": "Shutter &gate sheet", "amount": 500}, {"id": "wp_1796051227760", "workerId": "w_1796028836886", "siteId": "GENERAL", "date": "2026-11-30", "note": "Shajahan / shop", "amount": 500}, {"id": "wp_1796048669063_close", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-11-30", "note": "Shajahan / shop", "amount": 500}, {"id": "wp_1795872284041_dclose", "workerId": "w_1795708715958", "siteId": "GENERAL", "date": "2026-11-28", "note": "Saturday Weekly Close", "amount": 4100}, {"id": "wp_1795792345179", "workerId": "w_1795708715958", "siteId": "s_1795709263496", "date": "2026-11-27", "note": "Weekly Wages", "amount": 500}, {"id": "wp_1795709512751", "workerId": "w_1795708715958", "siteId": "s_1795709593945", "date": "2026-11-26", "note": "Shajahan Gate /tvs smal work shop", "amount": 500}, {"id": "wp_1795709457183", "workerId": "w_1795708715958", "siteId": "s_1795709593945", "date": "2026-11-25", "note": "Shajahan Gate", "amount": 500}, {"id": "wp_1795709419557", "workerId": "w_1795708715958", "siteId": "s_1795709263496", "date": "2026-11-24", "note": "Wld mesh / Raham auto", "amount": 500}, {"id": "wp_1795709374346", "workerId": "w_1795708715958", "date": "2026-11-23", "note": "Tamil kurchi", "amount": 500}], "contractLabor": [{"id": "cl_1797341579134", "laborType": "Outside Daily Labor", "name": "Peter", "siteId": "", "siteName": "General Workshop", "work": "", "agreedAmount": 1100, "paidAmount": 1100, "date": "2026-12-15", "payments": [{"id": "clp_1797341579134", "date": "2026-12-15", "amount": 1100, "note": "Initial Payment", "expenseId": "exp_1797341579134"}]}, {"id": "cl_1797257749439", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "s_1796289850886", "siteName": "Melapalayam /Cattle Market", "work": "Outside Daily Wage / Adv", "agreedAmount": 1200, "paidAmount": 1200, "date": "2026-12-14", "payments": [{"id": "clp_1797257749439", "date": "2026-12-14", "amount": 1200, "note": "Outside Daily Wage / Adv", "expenseId": "exp_1797257749439"}]}, {"id": "cl_1797257737374", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "s_1795707765618", "siteName": "NGO COLONY", "work": "Painting", "agreedAmount": 1200, "paidAmount": 1200, "date": "2026-12-14", "payments": [{"id": "clp_1797257737374", "date": "2026-12-14", "amount": 1200, "note": "Painting", "expenseId": "exp_1797257737374"}]}, {"id": "cl_1797257706026", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796289850886", "siteName": "Melapalayam /Cattle Market", "work": "Outside Daily Wage / Adv", "agreedAmount": 1500, "paidAmount": 1500, "date": "2026-12-14", "payments": [{"id": "clp_1797257706026", "date": "2026-12-14", "amount": 1500, "note": "Outside Daily Wage / Adv", "expenseId": "exp_1797257706026"}]}, {"id": "cl_1797238270413", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "", "siteName": "General Workshop", "work": "Present (Outside Daily Wage)", "agreedAmount": 1100.0, "paidAmount": 0.0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797238263195", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "", "siteName": "General Workshop", "work": "Present (Outside Daily Wage)", "agreedAmount": 1100.0, "paidAmount": 0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797238220369", "laborType": "Outside Daily Labor", "name": "Peter", "siteId": "", "siteName": "General Workshop", "work": "Present (Outside Daily Wage)", "agreedAmount": 1100.0, "paidAmount": 0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797238187908", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "", "siteName": "General Workshop", "work": "Absent (Outside Daily Wage)", "agreedAmount": 0, "paidAmount": 0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797238161162", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "", "siteName": "General Workshop", "work": "Absent (Outside Daily Wage)", "agreedAmount": 0, "paidAmount": 0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797238157913", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "", "siteName": "General Workshop", "work": "Present (Outside Daily Wage)", "agreedAmount": 1500.0, "paidAmount": 0, "date": "2026-12-14", "payments": []}, {"id": "cl_1797068802985", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "", "siteName": "General Workshop", "work": "Baghdad NSK junction Balcony Fitting", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1797083997194_8kl", "date": "2026-12-12", "amount": 1000, "note": "Full Balance Paid", "expenseId": "exp_1797083997191_ke9"}], "date": "2026-12-12"}, {"id": "cl_1797068743334", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1797077665424_4x2", "date": "2026-12-12", "amount": 1100, "note": "Full Balance Paid", "expenseId": "exp_1797077665424_wz7"}], "date": "2026-12-12"}, {"id": "cl_1797068733938", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100.0, "paidAmount": 2200.0, "payments": [{"id": "clp_1797077668492_4sv", "date": "2026-12-12", "amount": 1100, "note": "Full Balance Paid", "expenseId": "exp_1797077668492_plh"}, {"id": "clp_1797077676175_1r6", "date": "2026-12-12", "amount": 1100, "note": "Full Balance Paid", "expenseId": "exp_1797077676175_e11"}], "date": "2026-12-12"}, {"id": "cl_1797068706870", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1500, "paidAmount": 1500, "payments": [{"id": "clp_1797077681259_41g", "date": "2026-12-12", "amount": 1500, "note": "Full Balance Paid", "expenseId": "exp_1797077681259_5bq"}], "date": "2026-12-12"}, {"id": "cl_1797068687290", "laborType": "Outside Daily Labor", "name": "Petter", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Outside Daily Wage", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1797084009077_ra1", "date": "2026-12-12", "amount": 1000, "note": "Full Balance Paid", "expenseId": "exp_1797084009077_4af"}], "date": "2026-12-12"}, {"id": "cl_1797068676668", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Outside Daily Wage", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1797084012828_0fi", "date": "2026-12-12", "amount": 1300, "note": "Full Balance Paid", "expenseId": "exp_1797084012828_89z"}], "date": "2026-12-12"}, {"id": "cl_1796979955447", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796996359742", "date": "2026-12-11", "amount": 1100, "note": "Paid Cash", "expenseId": "exp_1796996359742"}], "date": "2026-12-11"}, {"id": "cl_1796979945322", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796996348313", "date": "2026-12-11", "amount": 1100, "note": "Paid Cash", "expenseId": "exp_1796996348313"}], "date": "2026-12-11"}, {"id": "cl_1796975673543", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Outside Daily Wage", "agreedAmount": 1400, "paidAmount": 1400, "payments": [{"id": "clp_1796996629163", "date": "2026-12-11", "amount": 1400, "note": "Paid Cash", "expenseId": "exp_1796996629162"}], "date": "2026-12-11"}, {"id": "cl_1796975640932", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Outside Daily Wage", "agreedAmount": 0, "paidAmount": 1000, "payments": [{"id": "clp_1797004239011", "date": "2026-12-11", "amount": 1000, "note": "Wage / Step Payment"}], "date": "2026-12-11"}, {"id": "cl_1796975619019", "laborType": "Outside Daily Labor", "name": "Petter", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Outside Daily Wage", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1797084017102_p2h", "date": "2026-12-12", "amount": 1000, "note": "Full Balance Paid", "expenseId": "exp_1797084017102_fi4"}], "date": "2026-12-11"}, {"id": "cl_1796975601863", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Outside Daily Wage", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1797084018965_9qt", "date": "2026-12-12", "amount": 1300, "note": "Full Balance Paid", "expenseId": "exp_1797084018965_z55"}], "date": "2026-12-11"}, {"id": "cl_1796904874823", "laborType": "Outside Daily Labor", "name": "Petter", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Shed work", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1796907043927", "date": "2026-12-10", "amount": 1000, "note": "Paid Cash", "expenseId": "exp_1796907043927"}], "date": "2026-12-10"}, {"id": "cl_1796904844875", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796739528100", "siteName": "Jainudeen - Akbar street, melapalayam", "work": "Shed work", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796904844875", "date": "2026-12-10", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796904844875"}], "date": "2026-12-10"}, {"id": "cl_1796899283676", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "s_1796299173618", "siteName": "Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar", "work": "1-Day Outside Labor", "agreedAmount": 1000, "paidAmount": 2000, "payments": [{"id": "clp_1796899283676", "date": "2026-12-10", "amount": 2000, "note": "Paid Cash Today", "expenseId": "exp_1796899283676"}], "date": "2026-12-10"}, {"id": "cl_1796827660261", "laborType": "Outside Daily Labor", "name": "Petter", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "All painting work", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796907050157", "date": "2026-12-10", "amount": 1100, "note": "Paid Cash", "expenseId": "exp_1796907050157"}], "date": "2026-12-09"}, {"id": "cl_1796813749929", "laborType": "Outside Daily Labor", "name": "Malik", "siteId": "s_1796299173618", "siteName": "Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar", "work": "Site Fitting Door & Hand railing", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1796813749929", "date": "2026-12-09", "amount": 1000, "note": "Paid Cash Today", "expenseId": "exp_1796813749929"}], "date": "2026-12-09"}, {"id": "cl_1796741132287", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "1/2 day junction NSK", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796741132287", "date": "2026-12-08", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796741132287"}], "date": "2026-12-08"}, {"id": "cl_1796741071350", "laborType": "Outside Daily Labor", "name": "Helper2", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Ganesh, others", "agreedAmount": 2200, "paidAmount": 2200, "payments": [{"id": "clp_1796741071350", "date": "2026-12-08", "amount": 2200, "note": "Paid Cash Today", "expenseId": "exp_1796741071350"}], "date": "2026-12-08"}, {"id": "cl_1796741021580", "laborType": "Outside Daily Labor", "name": "Peter", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Paint", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796741021580", "date": "2026-12-08", "amount": 1100, "note": "Paid Cash Today", "expenseId": "exp_1796741021579"}], "date": "2026-12-08"}, {"id": "cl_1796740981146", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796739477872", "siteName": "Acappa - Melapalayam", "work": "1-Day Outside Labor", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796740981146", "date": "2026-12-08", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796740981146"}], "date": "2026-12-08"}, {"id": "cl_1796644565045", "laborType": "Outside Daily Labor", "name": "Peter", "siteId": "s_1796289850886", "siteName": "Manikandan Sir - Melapalayam /Cattle Market", "work": "Pipe painting", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796644565045", "date": "2026-12-07", "amount": 1100, "note": "Paid Cash Today", "expenseId": "exp_1796644565044"}], "date": "2026-12-07"}, {"id": "cl_1796643729909", "laborType": "Outside Daily Labor", "name": "Helper1 (Ganesh)", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Shop work painting", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796643729909", "date": "2026-12-07", "amount": 1100, "note": "Paid Cash Today", "expenseId": "exp_1796643729909"}], "date": "2026-12-07"}, {"id": "cl_1796643657798", "laborType": "Outside Daily Labor", "name": "Helper", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Junction", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796643657798", "date": "2026-12-07", "amount": 1100, "note": "Paid Cash Today", "expenseId": "exp_1796643657798"}], "date": "2026-12-07"}, {"id": "cl_1796643638093", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Junction NSK", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796643638092", "date": "2026-12-07", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796643638092"}], "date": "2026-12-07"}, {"id": "cl_1796643521833", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796299173618", "siteName": "Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar", "work": "Shop work", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796643521833", "date": "2026-12-07", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796643521833"}], "date": "2026-12-07"}, {"id": "cl_1796471085097", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796299173618", "siteName": "Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar", "work": "1-Day Outside Labor", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796471085097", "date": "2026-12-05", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796471085097"}], "date": "2026-12-05"}, {"id": "cl_1796471073129", "laborType": "Outside Daily Labor", "name": "Helper", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Shop", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1796471073129", "date": "2026-12-05", "amount": 1100, "note": "Paid Cash Today", "expenseId": "exp_1796471073129"}], "date": "2026-12-05"}, {"id": "cl_1796471016567", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Shaleem", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796471016567", "date": "2026-12-05", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796471016567"}], "date": "2026-12-05"}, {"id": "cl_1796391297355", "laborType": "Outside Daily Labor", "name": "Kumar", "siteId": "s_1796201759885", "siteName": "JEHOVAH BUILDER - Ramalingam Nagar", "work": "Site Fitting", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796391297355", "date": "2026-12-04", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796391297355"}], "date": "2026-12-04"}, {"id": "cl_1796391284506", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796201759885", "siteName": "JEHOVAH BUILDER - Ramalingam Nagar", "work": "Site Fitting", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796391284506", "date": "2026-12-04", "amount": 1300, "note": "Paid Cash Today", "expenseId": "exp_1796391284506"}], "date": "2026-12-04"}, {"id": "cl_1796288986538", "laborType": "Outside Daily Labor", "name": "Kumar &other", "siteId": "", "siteName": "General Workshop / Simple Work", "work": "Junction NSK", "agreedAmount": 2600, "paidAmount": 2600, "payments": [{"id": "clp_1796304668091", "date": "2026-12-03", "amount": 2600, "note": "Paid Cash", "expenseId": "exp_1796304668091"}], "date": "2026-12-03"}, {"id": "cl_1796288914319", "laborType": "Outside Daily Labor", "name": "Uthaya", "siteId": "s_1796201759885", "siteName": "JEHOVAH BUILDER - Ramalingam Nagar", "work": "Grinding & painting", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_1796302585679", "date": "2026-12-03", "amount": 1300, "note": "Paid Cash", "expenseId": "exp_1796302585679"}], "date": "2026-12-03"}, {"id": "cl_1796139565130", "laborType": "Outside Daily Labor", "name": "Some one", "siteId": "", "siteName": "Junction NSK", "work": "Elevation", "agreedAmount": 2000, "paidAmount": 2000, "payments": [{"id": "clp_sync_exp_1796139565130", "date": "2026-12-01", "amount": 2000, "note": "Some one (Outside Daily Labor) - Elevation", "expenseId": "exp_1796139565130"}], "date": "2026-12-01"}, {"id": "cl_1796139471462", "laborType": "Outside Daily Labor", "name": "Kumar, uthaya", "siteId": "", "siteName": "TVS NAGAR shed reworked", "work": "Sheet resetting", "agreedAmount": 2700, "paidAmount": 2700, "payments": [{"id": "clp_sync_exp_1796139471462", "date": "2026-12-01", "amount": 2700, "note": "Kumar, uthaya (Outside Daily Labor) - Sheet resetting", "expenseId": "exp_1796139471462"}], "date": "2026-12-01"}, {"id": "cl_1795790079437", "laborType": "Fixed Contract", "name": "Petter", "work": "Wld mesh / Raham auto", "agreedAmount": 1100, "paidAmount": 1100, "payments": [{"id": "clp_1795790079437", "date": "2026-11-27", "amount": 1100, "note": "Paid"}], "date": "2026-11-27", "siteId": "s_1795709263496", "siteName": "Rhaman Auto - Melapalayam"}, {"id": "cl_1795790041018", "laborType": "Outside Daily Labor", "name": "Uthaya", "work": "Wld mesh / Raham auto", "agreedAmount": 1300, "paidAmount": 1300, "payments": [{"id": "clp_sync_exp_1795708963581", "date": "2026-11-23", "amount": 1300, "note": "Uthaya (Outside Daily Labor) - Alterations", "expenseId": "exp_1795708963581"}], "date": "2026-11-27", "siteId": "s_1795709263496", "siteName": "General Site"}, {"id": "cl_1795709135863", "laborType": "Outside Daily Labor", "name": "Petter", "work": "GI WELD MESH", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1795709135862", "date": "2026-11-24", "amount": 1000, "note": "1st Advance / Initial Payment"}], "date": "2026-11-24"}, {"id": "cl_1795709044125", "laborType": "Outside Daily Labor", "name": "Petter", "work": "Painting for yahiya vehicle", "agreedAmount": 1000, "paidAmount": 1000, "payments": [{"id": "clp_1795709044125", "date": "2026-11-26", "amount": 1000, "note": "1st Advance / Initial Payment"}], "date": "2026-11-26"}, {"id": "cl_1795708305120", "laborType": "Fixed Contract", "name": "Gopal", "siteName": "Raj kumar sir / NGO COLONY", "work": "Shed work", "agreedAmount": 70000, "paidAmount": 45300, "payments": [{"id": "clp_1795708305120", "date": "2026-11-26", "amount": 22000, "note": "Initial Advance / Payment(5000+1000+1000+10000+5000"}, {"id": "clp_1795795859122", "date": "2026-11-27", "amount": 4500, "note": "Payment #2/Gpay 4000Rs. &food 500Rs. ", "expenseId": "exp_1795795859122"}, {"id": "clp_1795872788845", "date": "2026-11-28", "amount": 4000, "note": "Payment #3(GPay Ajith)", "expenseId": "exp_1795872788845"}, {"id": "clp_1796048554473", "date": "2026-11-30", "amount": 4500, "note": "Total pay 8500(4500Rs. raj kumar +4000Rs. junction & ktc )", "expenseId": "exp_1796048554473"}, {"id": "clp_sync_exp_1796190198170", "date": "2026-12-02", "amount": 6000, "note": "Gopal - Shed work / Raj kumar sir (Contract Payment)30/11/26: Balance 1500+4500Rs. Today paid", "expenseId": "exp_1796190198170"}, {"id": "clp_1796652859322", "date": "2026-12-07", "amount": 4300, "note": "Nathen GPay 4000+300food", "expenseId": "exp_1796652859322"}], "date": "2026-11-26"}], "expenses": [{"id": "exp_1797346607186", "date": "2026-12-15", "category": "Workshop Consumables", "siteId": "GENERAL", "note": "", "amount": 1500}, {"id": "exp_1797341579134", "date": "2026-12-15", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Peter - ", "amount": 1100}, {"id": "exp_1797329281164", "date": "2026-12-15", "category": "Shop Overhead & Hardware / Tools", "siteId": "s_1797329013961", "note": "Jumana Metal", "amount": 500}, {"id": "exp_1797328766310", "date": "2026-12-15", "category": "Shop Overhead & Hardware / Tools", "siteId": "GENERAL", "note": "Jumana Metal", "amount": 10000}, {"id": "exp_1797257749439", "date": "2026-12-14", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper2 [Outside Daily Labor] - Outside Daily Wage / Adv", "amount": 1200}, {"id": "exp_1797257737374", "date": "2026-12-14", "category": "Contract / Temporary Labor", "siteId": "s_1795707765618", "note": "Helper1 (Ganesh) [Outside Daily Labor] - Painting", "amount": 1200}, {"id": "exp_1797257706026", "date": "2026-12-14", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Kumar [Outside Daily Labor] - Outside Daily Wage / Adv", "amount": 1500}, {"id": "exp_1797231582868", "date": "2026-12-14", "category": "Shop Overhead & Hardware / Tools", "siteId": "s_1795707765618", "note": "Rod & Paint", "amount": 2000}, {"id": "exp_1797165241358", "date": "2026-12-13", "category": "Home Food & Groceries", "siteId": "GENERAL", "note": "Food& அருவா", "amount": 2500}, {"id": "exp_1797165211523", "date": "2026-12-13", "category": "Chit / Seetu Payment", "siteId": "GENERAL", "note": "பவித்ரா", "amount": 2500}, {"id": "exp_1797090742217", "date": "2026-12-12", "category": "Petrol / Auto / Transport", "siteId": "GENERAL", "shopName": "Kaja bhai", "note": "", "payType": "Paid", "amount": 1600}, {"id": "exp_1797084018965_z55", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796739528100", "note": "Uthaya [Jainudeen - Akbar street, melapalayam] - Full Balance Paid", "amount": 1300}, {"id": "exp_1797084017102_fi4", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796739528100", "note": "Petter [Jainudeen - Akbar street, melapalayam] - Full Balance Paid", "amount": 1000}, {"id": "exp_1797083997191_ke9", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Malik [General Workshop] - Full Balance Paid", "amount": 1000}, {"id": "exp_1797077681259_5bq", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Kumar [Manikandan Sir - Melapalayam /Cattle Market] - Full Balance Paid", "amount": 1500}, {"id": "exp_1797077676175_e11", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper1 (Ganesh) [Manikandan Sir - Melapalayam /Cattle Market] - Full Balance Paid", "amount": 1100}, {"id": "exp_1797077668492_plh", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper1 [Manikandan Sir - Melapalayam /Cattle Market] - Full Balance Paid", "amount": 1100}, {"id": "exp_1797077665424_wz7", "date": "2026-12-12", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper2 [Manikandan Sir - Melapalayam /Cattle Market] - Full Balance Paid", "amount": 1100}, {"id": "exp_1796997241098", "date": "2026-12-11", "category": "petrol & Food", "siteId": "s_1796299173618", "shopName": "", "note": "", "payType": "Paid", "amount": 500}, {"id": "exp_1796996629162", "date": "2026-12-11", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Kumar [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - Outside Daily Wage", "amount": 1400}, {"id": "exp_1796996359742", "date": "2026-12-11", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper2 [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - Outside Daily Wage", "amount": 1100}, {"id": "exp_1796996348313", "date": "2026-12-11", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper1 (Ganesh) [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - Outside Daily Wage", "amount": 1100}, {"id": "exp_1796951733411", "date": "2026-12-11", "category": "Home Food & Groceries", "siteId": "GENERAL", "shopName": "", "manualSiteMat": "", "note": "", "amount": 1500}, {"id": "exp_1796951720314", "date": "2026-12-10", "category": "Home EB Bill", "siteId": "GENERAL", "shopName": "", "manualSiteMat": "", "note": "", "amount": 1200}, {"id": "exp_1796911945224", "date": "2026-12-10", "category": "petrol & Food", "siteId": "s_1796299173618", "shopName": "", "manualSiteMat": "", "note": "", "payType": "Paid", "creditPaid": 500, "creditPayments": [], "amount": 500}, {"id": "exp_1796907050157", "date": "2026-12-10", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Petter [General Workshop / Simple Work] (Outside Daily Labor) - All painting work", "amount": 1100}, {"id": "exp_1796907043927", "date": "2026-12-10", "category": "Contract / Temporary Labor", "siteId": "s_1796739528100", "note": "Petter [Jainudeen - Akbar street, melapalayam] (Outside Daily Labor) - Shed work", "amount": 1000}, {"id": "exp_1796904844875", "date": "2026-12-10", "category": "Contract / Temporary Labor", "siteId": "s_1796739528100", "note": "Uthaya [Jainudeen - Akbar street, melapalayam] (Outside Daily Labor) - Shed work", "amount": 1300}, {"id": "exp_1796899283676", "date": "2026-12-10", "category": "Contract / Temporary Labor", "siteId": "s_1796299173618", "note": "Malik - 1-Day Outside Labor (Paid Cash Today)", "amount": 2000}, {"id": "exp_1796881841073", "date": "2026-12-10", "category": "Bold Nut & guilt pic", "siteId": "s_1796739528100", "shopName": "Jumana", "manualSiteMat": "", "note": "Transport", "amount": 1500, "payType": "Credit", "creditPaid": 0, "creditPayments": []}, {"id": "exp_1796832261144", "date": "2026-12-09", "category": "Chit / Seetu Payment", "siteId": "GENERAL", "shopName": "", "manualSiteMat": "", "note": "5000+2000", "amount": 7000}, {"id": "exp_1796815202060", "date": "2026-12-09", "category": "petrol & Food", "siteId": "s_1796299173618", "shopName": "Rasoo/arun/malik", "manualSiteMat": "", "note": "", "amount": 500}, {"id": "exp_1796813749929", "date": "2026-12-09", "category": "Contract / Temporary Labor", "siteId": "s_1796299173618", "note": "Malik [Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar] (Outside Daily Labor) - Site Fitting Door & Hand railing", "amount": 1000}, {"id": "exp_1796813700816", "date": "2026-12-09", "category": "Home Food & Groceries", "siteId": "GENERAL", "shopName": "", "manualSiteMat": "", "note": "", "amount": 1500}, {"id": "exp_1796808114027", "date": "2026-12-09", "category": "Tool Repair & Maintenance", "siteId": "s_1796299173618", "shopName": "Chemical shop", "manualSiteMat": "", "note": "Logifix past", "amount": 1000}, {"id": "exp_1796808065108", "date": "2026-12-09", "category": "Tool Repair & Maintenance", "siteId": "GENERAL", "shopName": "Trt metal", "manualSiteMat": "", "note": "Core bit", "amount": 700}, {"id": "exp_1796745636576", "date": "2026-12-08", "category": "Other / Petty Cash", "siteId": "s_1796299173618", "shopName": "1 inch Face cup", "manualSiteMat": "", "note": "", "amount": 3600}, {"id": "exp_1796741132287", "date": "2026-12-08", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Kumar [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - 1/2 day junction NSK", "amount": 1300}, {"id": "exp_1796741071350", "date": "2026-12-08", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Helper2 [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - Ganesh, others", "amount": 2200}, {"id": "exp_1796741021579", "date": "2026-12-08", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Peter [General Workshop / Simple Work] (Outside Daily Labor) - Paint", "amount": 1100}, {"id": "exp_1796740981146", "date": "2026-12-08", "category": "Contract / Temporary Labor", "siteId": "s_1796739477872", "note": "Uthaya [Acappa - Melapalayam] (Outside Daily Labor) - 1-Day Outside Labor", "amount": 1300}, {"id": "exp_1796652859322", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Gopal - Shed work (Nathen GPay 4000+300food)", "amount": 4300}, {"id": "exp_1796644565044", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "s_1796289850886", "note": "Peter [Manikandan Sir - Melapalayam /Cattle Market] (Outside Daily Labor) - Pipe painting", "amount": 1100}, {"id": "exp_1796643729909", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Helper1 [General Workshop / Simple Work] (Outside Daily Labor) - Shop work painting", "amount": 1100}, {"id": "exp_1796643657798", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Helper [General Workshop / Simple Work] (Outside Daily Labor) - Junction", "amount": 1100}, {"id": "exp_1796643638092", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Kumar [General Workshop / Simple Work] (Outside Daily Labor) - Junction NSK", "amount": 1300}, {"id": "exp_1796643521833", "date": "2026-12-07", "category": "Contract / Temporary Labor", "siteId": "s_1796299173618", "note": "Uthaya [Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar] (Outside Daily Labor) - Shop work", "amount": 1300}, {"id": "exp_1796569922716", "date": "2026-12-06", "category": "Personal / Family Expense", "siteId": "GENERAL", "shopName": "Gas bill & dress", "manualSiteMat": "", "note": "", "amount": 4000}, {"id": "exp_1796532204240", "date": "2026-12-06", "category": "Personal / Family Expense", "siteId": "GENERAL", "shopName": "", "manualSiteMat": "", "note": "", "amount": 1500}, {"id": "exp_1796481176764", "date": "2026-12-05", "category": "Petrol / Auto / Transport", "siteId": "GENERAL", "manualSiteMat": "", "note": "Transport Auto Kaja Bhai", "amount": 1500}, {"id": "exp_1796478250266", "date": "2026-12-05", "category": "Client Material Bought", "siteId": "GENERAL", "manualSiteMat": "", "note": "RK HARDWARE", "amount": 1750}, {"id": "exp_1796477174097", "date": "2026-12-05", "category": "Welding / Grinding Consumables", "siteId": "GENERAL", "manualSiteMat": "", "note": "Jurmana HARDWARE", "amount": 5000}, {"id": "exp_1796471085097", "date": "2026-12-05", "category": "Contract / Temporary Labor", "siteId": "s_1796299173618", "note": "Uthaya [Arasan interior and Exterior work - Vallalar Nagar / Ktc Nagar] (Outside Daily Labor) - 1-Day Outside Labor", "amount": 1300}, {"id": "exp_1796471073129", "date": "2026-12-05", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Helper [General Workshop / Simple Work] (Outside Daily Labor) - Shop", "amount": 1100}, {"id": "exp_1796471016567", "date": "2026-12-05", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Kumar [General Workshop / Simple Work] (Outside Daily Labor) - Shaleem", "amount": 1300}, {"id": "exp_1796463949076", "date": "2026-12-05", "category": "House Rent (Home)", "siteId": "GENERAL", "manualSiteMat": "", "note": "Home Rent", "amount": 8000}, {"id": "exp_1796463791479", "date": "2026-12-05", "category": "Petrol / Auto / Transport", "siteId": "s_1796289850886", "manualSiteMat": "", "note": "Transport from Fathima", "amount": 700}, {"id": "exp_1796391297355", "date": "2026-12-04", "category": "Contract / Temporary Labor", "siteId": "s_1796201759885", "note": "Kumar [JEHOVAH BUILDER - Ramalingam Nagar] (Outside Daily Labor) - Site Fitting", "amount": 1300}, {"id": "exp_1796391284506", "date": "2026-12-04", "category": "Contract / Temporary Labor", "siteId": "s_1796201759885", "note": "Uthaya [JEHOVAH BUILDER - Ramalingam Nagar] (Outside Daily Labor) - Site Fitting", "amount": 1300}, {"id": "exp_1796305120445", "date": "2026-12-03", "category": "Tea & Snacks", "siteId": "GENERAL", "manualSiteMat": "", "note": "", "amount": 250}, {"id": "exp_1796304668091", "date": "2026-12-03", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "note": "Kumar &other [General Workshop / Simple Work] (Outside Daily Labor) - Junction NSK", "amount": 2600}, {"id": "exp_1796302585679", "date": "2026-12-03", "category": "Contract / Temporary Labor", "siteId": "s_1796201759885", "note": "Uthaya [JEHOVAH BUILDER - Ramalingam Nagar] (Outside Daily Labor) - Grinding & painting", "amount": 1300}, {"id": "exp_1796289169068", "date": "2026-12-03", "category": "Welding / Grinding Consumables", "siteId": "s_1796289059075", "note": "Angle 35*3 (4 Kg @ Rs. 72)", "amount": 288, "usedStockKg": 4}, {"id": "exp_1796220086123", "date": "2026-12-02", "category": "Jewel Loan / Interest", "siteId": "GENERAL", "manualSiteMat": "", "note": "Tv due & self", "amount": 5000}, {"id": "exp_1796207144282", "date": "2026-12-02", "category": "Other / Petty Cash", "siteId": "GENERAL", "manualSiteMat": "", "note": "Missing amount", "amount": 30000}, {"id": "exp_1796190198170", "date": "2026-12-02", "category": "Contract / Temporary Labor", "siteId": "s_1795707765618", "manualSiteMat": "", "note": "Gopal - Shed work / Raj kumar sir (Contract Payment)30/11/26: Balance 1500+4500Rs. Today paid", "amount": 6000}, {"id": "exp_1796183349175", "date": "2026-12-02", "category": "Personal / Family Expense", "siteId": "GENERAL", "manualSiteMat": "", "note": "Petrol", "amount": 600}, {"id": "exp_1796183280650", "date": "2026-12-02", "category": "Personal / Family Expense", "siteId": "GENERAL", "manualSiteMat": "", "note": "Recharge", "amount": 550}, {"id": "exp_1796146146485", "date": "2026-12-01", "category": "Home Food & Groceries", "siteId": "GENERAL", "manualSiteMat": "", "note": "Fiid", "amount": 1500}, {"id": "exp_1796139613990", "date": "2026-12-01", "category": "Other / Petty Cash", "siteId": "GENERAL", "manualSiteMat": "Junction NSK Silicon /TVS NAGAR Silicon", "note": "", "amount": 3500}, {"id": "exp_1796139565130", "date": "2026-12-01", "category": "Contract / Temporary Labor", "note": "Some one (Outside Daily Labor) - Elevation", "amount": 2000}, {"id": "exp_1796139471462", "date": "2026-12-01", "category": "Contract / Temporary Labor", "note": "Kumar, uthaya (Outside Daily Labor) - Sheet resetting", "amount": 2700}, {"id": "exp_1796056819105", "date": "2026-11-30", "category": "Home Food & Groceries", "siteId": "GENERAL", "note": "Food", "amount": 1500}, {"id": "exp_1796048554473", "date": "2026-11-30", "category": "Contract / Temporary Labor", "siteId": "GENERAL", "manualSiteMat": "", "note": "Gopal - Junction & ktc nager 3 Labors ( food:500+gpay 4000Rs. +Material 5000-4100=900=Total 5400Rs. ", "amount": 4000}, {"id": "exp_1796030413049", "date": "2026-11-30", "category": "Petrol / Auto / Transport", "siteId": "s_1795709593945", "note": "Kaja bhai", "amount": 300}, {"id": "exp_1796028993096", "date": "2026-11-30", "category": "Personal / Family Expense", "siteId": "GENERAL", "note": "Recharge food", "amount": 1000}, {"id": "exp_1795931401966", "date": "2026-11-29", "category": "Home Food & Groceries", "siteId": "GENERAL", "note": "Food", "amount": 1000}, {"id": "exp_1795883256026", "date": "2026-11-28", "category": "Home Food & Groceries", "siteId": "GENERAL", "note": "", "amount": 1500}, {"id": "exp_1795883185597", "date": "2026-11-28", "category": "Petrol / Auto / Transport", "siteId": "GENERAL", "note": "Kaja bhai", "amount": 700}, {"id": "exp_1795872788845", "date": "2026-11-28", "category": "Contract / Temporary Labor", "siteId": "s_1795707765618", "manualSiteMat": "", "note": "Gopal - Shed work (Payment #3(GPay Ajith))", "amount": 4000}, {"id": "exp_1795795859122", "date": "2026-11-27", "category": "Contract / Temporary Labor", "siteId": "s_1795707765618", "manualSiteMat": "", "note": "Gopal - Shed work (Payment #2/Gpay 4000Rs. &food 500Rs. )", "amount": 4500}, {"id": "exp_1795708963581", "date": "2026-11-23", "category": "Contract / Temporary Labor", "note": "Uthaya (Outside Daily Labor) - Alterations", "amount": 1300}], "rotations": [{"id": "rot_1797328845304", "type": "GIVEN", "party": "Mydeen peeti", "category": "Personal Loan (Self / Family)", "date": "2026-12-15", "amount": 5000, "note": "Month"}, {"id": "rot_1797328717679", "type": "INTEREST", "party": "Chandru", "category": "Interest Loan", "date": "2026-12-15", "amount": 7000, "note": "7days"}, {"id": "rot_1797328596183", "type": "INTEREST", "party": "Nambi", "category": "Weekly Interest Payment", "date": "2026-12-15", "amount": 9000, "note": "7days"}, {"id": "rot_1796651021519", "type": "INTEREST", "category": "Interest Loan", "party": "Nambi", "date": "2026-12-07", "amount": 9000, "note": "Interest"}, {"id": "rot_1796481297526", "type": "RECOVERED", "category": "Rotation Hand Loan (No Interest)", "party": "TVS NAGAR SITE PAYMENT", "date": "2026-12-05", "amount": 11000, "note": ""}, {"id": "rot_1796478354052", "type": "INTEREST", "category": "Personal Loan (Self / Family)", "party": "Chandru", "date": "2026-12-05", "amount": 7000, "note": ""}, {"id": "rot_1796470821628", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Fathima Traders", "date": "2026-12-05", "amount": 35700, "note": "Junction Site HPL SHEET DUE"}, {"id": "rot_1796470715978", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Senthur Traders", "date": "2026-12-05", "amount": 15000, "note": "Balance due paid"}, {"id": "rot_1796220777100", "type": "GIVEN", "category": "Rotation Hand Loan (No Interest)", "party": "Noor rafiq", "date": "2026-12-02", "amount": 5000, "note": ""}, {"id": "rot_1796207080603", "type": "INTEREST", "category": "Interest Loan", "party": "Chandru", "date": "2026-12-02", "amount": 10000, "note": "Interest"}, {"id": "rot_1796051857237", "type": "INTEREST", "category": "Interest Loan", "party": "Nambi", "date": "2026-11-30", "amount": 9000, "note": "Weekly interest"}]};
+}
+
+let db = loadDB();
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  renderAll();
+}
+function setToday() {
+  document.getElementById('selDate').value = todayStr();
+  renderAll();
+}
+function openPanel(key, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + key)?.classList.add('active');
+  document.querySelectorAll('.tab-btn, .bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.p === key));
+  if (el) el.classList.add('active');
+}
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function siteAdv(s) {
+  const h = (s?.paymentHistory || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+  return Math.max(Number(s?.advancePaid || 0), h);
+}
+function billPaid(b) {
+  const h = (b?.payments || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+  return Math.max(Number(b?.paid || 0), h);
+}
+function purPaid(p) {
+  const h = (p?.creditPayments || []).reduce((a, x) => a + Number(x.amount || 0), 0);
+  return p.status === 'Paid' ? Math.max(Number(p.totalAmount || 0), h) : h;
+}
+function purDue(p) {
+  if (p.status !== 'Credit') return 0;
+  return Math.max(0, Number(p.totalAmount || 0) - (p.creditPayments || []).reduce((a, x) => a + Number(x.amount || 0), 0));
+}
+function outPaid(c) {
+  const h = (c?.payments || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+  return Math.max(Number(c?.paidAmount || 0), h);
+}
+
+function getHandCash() {
+  let cashIn = 0;
+  (db.sites || []).forEach(s => cashIn += siteAdv(s));
+  (db.bills || []).forEach(b => cashIn += billPaid(b));
+  let cashOut = 0;
+  (db.purchases || []).forEach(p => cashOut += purPaid(p));
+  (db.wagePayments || []).forEach(w => cashOut += Number(w.amount || 0));
+  (db.expenses || []).forEach(e => cashOut += Number(e.amount || 0));
+  const raw = cashIn - cashOut;
+  const off = Number(db.settings?.cashOffset || 0);
+  return raw - off;
+}
+function calibrateCash() {
+  const actual = Number(document.getElementById('calCashInp').value);
+  if (!Number.isFinite(actual)) return alert('Enter valid cash');
+  let cashIn = 0, cashOut = 0;
+  (db.sites || []).forEach(s => cashIn += siteAdv(s));
+  (db.bills || []).forEach(b => cashIn += billPaid(b));
+  (db.purchases || []).forEach(p => cashOut += purPaid(p));
+  (db.wagePayments || []).forEach(w => cashOut += Number(w.amount || 0));
+  (db.expenses || []).forEach(e => cashOut += Number(e.amount || 0));
+  db.settings = db.settings || {};
+  db.settings.cashOffset = (cashIn - cashOut) - actual;
+  saveDB();
+  alert('Hand Cash calibrated to ' + fmt(actual));
+}
+
+function openQuickExpenseModal() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  openModal('Add Expense', `
+    <div style="display:grid;gap:8px;">
+      <input id="ex_cat" value="Shop Overhead" placeholder="Category" />
+      <input id="ex_note" placeholder="Note" />
+      <input type="number" id="ex_amt" placeholder="Amount (Rs.)" />
+      <button class="btn btn-g" onclick="saveExpense('${dt}')">Save Expense</button>
+    </div>
+  `);
+}
+function saveExpense(dt) {
+  const amt = Number(document.getElementById('ex_amt').value || 0);
+  if (amt <= 0) return alert('Enter amount');
+  db.expenses.unshift({ id: 'exp_' + Date.now(), date: dt, category: document.getElementById('ex_cat').value || 'Expense', note: document.getElementById('ex_note').value || '', amount: amt });
+  saveDB(); closeModal();
+}
+
+function markStaff(wid, status) {
+  const dt = document.getElementById('selDate').value || todayStr();
+  const idx = (db.attendance || []).findIndex(a => a.workerId === wid && a.date === dt);
+  const row = { id: 'att_' + Date.now(), workerId: wid, date: dt, status, otAmount: 0 };
+  if (idx >= 0) db.attendance[idx] = row; else db.attendance.unshift(row);
+  saveDB();
+}
+function openQuickStaffAdvModal() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  const opts = (db.workers || []).map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  openModal('Pay Regular Staff Advance', `
+    <div style="display:grid;gap:8px;">
+      <select id="sa_w">${opts}</select>
+      <input type="number" id="sa_amt" placeholder="Amount (Rs.)" />
+      <input id="sa_note" value="Evening Advance" />
+      <button class="btn btn-p" onclick="saveStaffAdv('${dt}')">Save Advance</button>
+    </div>
+  `);
+}
+function saveStaffAdv(dt) {
+  const amt = Number(document.getElementById('sa_amt').value || 0);
+  if (amt <= 0) return alert('Enter amount');
+  db.wagePayments.unshift({ id: 'wp_' + Date.now(), workerId: document.getElementById('sa_w').value, date: dt, amount: amt, note: document.getElementById('sa_note').value || 'Advance' });
+  saveDB(); closeModal();
+}
+
+function getOutGroups() {
+  const map = new Map();
+  (db.contractLabor || []).forEach(c => {
+    if (c.laborType === 'Fixed Contract') return;
+    const k = canonOutKey(c.name); if (!k) return;
+    const name = canonOutName(c.name);
+    const earned = Number(c.agreedAmount || 0);
+    const paid = outPaid(c);
+    const due = Math.max(0, earned - paid);
+    if (!map.has(k)) map.set(k, { key: k, name, earned: 0, paid: 0, due: 0 });
+    const g = map.get(k); g.earned += earned; g.paid += paid; g.due += due;
+  });
+  return [...map.values()].sort((a, b) => b.due - a.due);
+}
+function openAddOutsideModal() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  openModal('Add Outside Wage', `
+    <div style="display:grid;gap:8px;">
+      <input id="ow_name" placeholder="Name (e.g. Peter, Kumar, Helper1 (Ganesh))" />
+      <input type="number" id="ow_amt" value="1200" placeholder="Earned Wage (Rs.)" />
+      <input id="ow_work" value="Outside Daily Wage" />
+      <button class="btn btn-g" onclick="saveOutside('${dt}')">Save Wage</button>
+    </div>
+  `);
+}
+function saveOutside(dt) {
+  const name = canonOutName(document.getElementById('ow_name').value);
+  const amt = Number(document.getElementById('ow_amt').value || 0);
+  if (!name || amt <= 0) return alert('Enter name & amount');
+  db.contractLabor.unshift({ id: 'cl_' + Date.now(), laborType: 'Outside Daily Labor', name, date: dt, work: document.getElementById('ow_work').value, agreedAmount: amt, paidAmount: 0, payments: [] });
+  saveDB(); closeModal();
+}
+function closeOutsideWorker(key, name) {
+  const dt = document.getElementById('selDate').value || todayStr();
+  const rows = (db.contractLabor || []).filter(c => c.laborType !== 'Fixed Contract' && canonOutKey(c.name) === key).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const dueTotal = rows.reduce((s, c) => s + Math.max(0, Number(c.agreedAmount || 0) - outPaid(c)), 0);
+  if (dueTotal <= 0) return alert('No pending due');
+  const raw = prompt(`Close ${name} pending (${fmt(dueTotal)}). Enter payout amount:`, String(dueTotal));
+  if (raw === null) return;
+  let pay = Number(raw); if (pay <= 0) return;
+  const expId = 'exp_' + Date.now();
+  let rem = pay;
+  rows.forEach(c => {
+    const p = outPaid(c);
+    const due = Math.max(0, Number(c.agreedAmount || 0) - p);
+    if (due > 0 && rem > 0) {
+      const alloc = Math.min(due, rem);
+      c.payments = c.payments || [];
+      c.payments.push({ id: 'clp_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), date: dt, amount: alloc, note: 'One-Tap Close', expenseId: expId });
+      c.paidAmount = p + alloc;
+      rem -= alloc;
+    }
+  });
+  db.expenses.unshift({ id: expId, date: dt, category: 'Contract / Temporary Labor', note: `${name} [Outside Daily Labor] - One-Tap Close`, amount: pay });
+  saveDB();
+}
+
+function openAddClientPayModal() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  const opts = (db.bills || []).map(b => `<option value="${b.id}">${b.billNo} — ${fmt(b.totalAmount)}</option>`).join('');
+  openModal('Receive Client Payment / Discount', `
+    <div style="display:grid;gap:8px;">
+      <select id="cp_b">${opts}</select>
+      <input type="number" id="cp_paid" placeholder="Cash/GPay Paid Today (Rs.)" />
+      <input type="number" id="cp_disc" placeholder="Discount / Material Adj (No Cash)" />
+      <button class="btn btn-p" onclick="saveClientPay('${dt}')">Save</button>
+    </div>
+  `);
+}
+function saveClientPay(dt) {
+  const b = (db.bills || []).find(x => x.id === document.getElementById('cp_b').value);
+  if (!b) return;
+  const paid = Number(document.getElementById('cp_paid').value || 0);
+  const disc = Number(document.getElementById('cp_disc').value || 0);
+  if (paid > 0) {
+    b.payments = b.payments || [];
+    b.payments.push({ id: 'bp_' + Date.now(), date: dt, amount: paid, mode: 'Cash/UPI' });
+    b.paid = billPaid(b) + paid;
+  }
+  if (disc > 0) b.discount = Number(b.discount || 0) + disc;
+  saveDB(); closeModal();
+}
+
+function openAddPurchaseModal() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  openModal('Add Material Purchase', `
+    <div style="display:grid;gap:8px;">
+      <input id="pu_sup" placeholder="Supplier Name (e.g. Red sea)" />
+      <input type="number" id="pu_amt" placeholder="Amount (Rs.)" />
+      <select id="pu_st"><option value="Credit">Credit</option><option value="Paid">Paid</option></select>
+      <button class="btn btn-g" onclick="savePurchase('${dt}')">Save Purchase</button>
+    </div>
+  `);
+}
+function savePurchase(dt) {
+  const sup = document.getElementById('pu_sup').value.trim();
+  const amt = Number(document.getElementById('pu_amt').value || 0);
+  if (!sup || amt <= 0) return alert('Enter supplier & amount');
+  db.purchases.unshift({ id: 'pur_' + Date.now(), supplier: sup, date: dt, siteId: 'STOCK', status: document.getElementById('pu_st').value, totalAmount: amt, items: [], creditPayments: [] });
+  saveDB(); closeModal();
+}
+function deletePurchase(id) {
+  if (!confirm('Delete this purchase entry?')) return;
+  db.purchases = (db.purchases || []).filter(p => p.id !== id);
+  saveDB();
+}
+
+function openPrintModal(title, bodyHtml) {
+  const html = `<div style="border:2px solid #0f172a;padding:14px;">
+    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+      <div><strong style="font-size:18px;">${db.profile?.name || 'SM FABRICATION'}</strong><br><small>${db.profile?.address || ''}</small></div>
+      <div style="text-align:right;"><strong>${title}</strong><br><small>${todayStr()}</small></div>
+    </div>
+    ${bodyHtml}
+  </div>`;
+  document.getElementById('printArea').innerHTML = html;
+  openModal('PDF Preview — ' + title, html + `<div style="margin-top:12px;text-align:right;"><button class="btn btn-p" onclick="window.print()">Print / Save PDF</button></div>`);
+}
+function previewDailyPDF() {
+  const dt = document.getElementById('selDate').value || todayStr();
+  const ex = (db.expenses || []).filter(e => e.date === dt);
+  openPrintModal('Daily Report (' + dt + ')', `<table><thead><tr><th>Category</th><th>Note</th><th class="num">Amount</th></tr></thead><tbody>${ex.map(e=>`<tr><td>${e.category}</td><td>${e.note||''}</td><td class="num">${fmt(e.amount)}</td></tr>`).join('') || '<tr><td colspan="3">No expenses</td></tr>'}</tbody></table>`);
+}
+function previewBillPDF(bid) {
+  const b = (db.bills || []).find(x => x.id === bid); if (!b) return;
+  const s = (db.sites || []).find(x => x.id === b.siteId);
+  const adv = siteAdv(s);
+  const disc = Number(b.discount || 0);
+  const paid = billPaid(b);
+  const due = Math.max(0, Number(b.totalAmount || 0) - adv - disc - paid);
+  openPrintModal('Bill ' + b.billNo, `<p><strong>Total:</strong> ${fmt(b.totalAmount)} | <strong>Advance:</strong> -${fmt(adv)} | <strong>Discount:</strong> -${fmt(disc)} | <strong>Paid:</strong> -${fmt(paid)} | <strong>Due:</strong> <strong>${fmt(due)}</strong></p>`);
+}
+function previewOverallPDF() {
+  const rec = (db.bills || []).reduce((s, b) => {
+    const site = (db.sites || []).find(x => x.id === b.siteId);
+    return s + Math.max(0, Number(b.totalAmount || 0) - siteAdv(site) - Number(b.discount || 0) - billPaid(b));
+  }, 0);
+  const supDue = (db.purchases || []).reduce((s, p) => s + purDue(p), 0);
+  const outDue = getOutGroups().reduce((s, g) => s + g.due, 0);
+  openPrintModal('Overall Summary', `<p><strong>Hand Cash:</strong> ${fmt(getHandCash())}</p><p><strong>Client Receivable:</strong> ${fmt(rec)}</p><p><strong>Vendor Due:</strong> ${fmt(supDue)}</p><p><strong>Outside Wage Due:</strong> ${fmt(outDue)}</p>`);
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `SM_ERP_v76_33_Backup_${todayStr()}.json`; a.click();
+}
+function importJSON(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { db = JSON.parse(r.result); saveDB(); alert('Backup imported'); } catch (err) { alert('Invalid JSON'); } };
+  r.readAsText(f);
+}
+
+function renderAll() {
+  const dtEl = document.getElementById('selDate');
+  if (!dtEl.value) dtEl.value = todayStr();
+  const dt = dtEl.value;
+
+  const cash = getHandCash();
+  document.getElementById('topCash').textContent = fmt(cash);
+
+  const rec = (db.bills || []).reduce((s, b) => {
+    const site = (db.sites || []).find(x => x.id === b.siteId);
+    return s + Math.max(0, Number(b.totalAmount || 0) - siteAdv(site) - Number(b.discount || 0) - billPaid(b));
+  }, 0);
+  const supDue = (db.purchases || []).reduce((s, p) => s + purDue(p), 0);
+  const outGroups = getOutGroups();
+  const outDue = outGroups.reduce((s, g) => s + g.due, 0);
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><small>Hand Cash</small><strong class="green">${fmt(cash)}</strong></div>
+    <div class="kpi"><small>Client Due</small><strong class="red">${fmt(rec)}</strong></div>
+    <div class="kpi"><small>Vendor Due</small><strong class="amber">${fmt(supDue)}</strong></div>
+    <div class="kpi"><small>Outside Due</small><strong class="red">${fmt(outDue)}</strong></div>
+  `;
+
+  const dayExp = (db.expenses || []).filter(e => e.date === dt);
+  document.getElementById('todayList').innerHTML = dayExp.map(e => `
+    <div class="card"><div><strong>${e.category}</strong> <span class="muted">${e.note || ''}</span></div><strong class="red">-${fmt(e.amount)}</strong></div>
+  `).join('') || '<div class="muted">No expenses on ' + dt + '.</div>';
+
+  document.getElementById('staffList').innerHTML = (db.workers || []).map(w => {
+    const att = (db.attendance || []).find(a => a.workerId === w.id && a.date === dt);
+    return `<div class="card">
+      <div><strong>${w.name}</strong> <span class="muted">(${fmt(w.dailyWage)}/d · Loan: ${fmt(w.loanBalance)})</span>${att ? ` · <span class="green">${att.status}</span>` : ''}</div>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-p" onclick="markStaff('${w.id}','PRESENT')">P</button>
+        <button class="btn btn-a" onclick="markStaff('${w.id}','HALF')">½</button>
+        <button class="btn btn-r" onclick="markStaff('${w.id}','ABSENT')">A</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('outsideList').innerHTML = outGroups.map(g => `
+    <div class="card">
+      <div><strong>${g.name}</strong> <span class="muted">(Earned ${fmt(g.earned)} · Paid ${fmt(g.paid)})</span></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <strong class="${g.due>0?'red':'green'}">Due ${fmt(g.due)}</strong>
+        ${g.due>0 ? `<button class="btn btn-g" onclick="closeOutsideWorker('${g.key}','${g.name.replace(/'/g,"\\'")}')">Close Paid</button>` : ''}
+      </div>
+    </div>
+  `).join('') || '<div class="muted">No outside wage entries.</div>';
+
+  document.getElementById('billsList').innerHTML = (db.bills || []).map(b => {
+    const s = (db.sites || []).find(x => x.id === b.siteId);
+    const due = Math.max(0, Number(b.totalAmount || 0) - siteAdv(s) - Number(b.discount || 0) - billPaid(b));
+    return `<div class="card">
+      <div><strong>${b.billNo}</strong> <span class="muted">(Total ${fmt(b.totalAmount)} · Disc ${fmt(b.discount)} · Adv ${fmt(siteAdv(s))})</span></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <strong class="${due>0?'red':'green'}">Due ${fmt(due)}</strong>
+        <button class="btn" onclick="previewBillPDF('${b.id}')">PDF</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('vendorsList').innerHTML = (db.purchases || []).map(p => {
+    const due = purDue(p);
+    return `<div class="card">
+      <div><strong>${p.supplier}</strong> <span class="muted">(${p.date} · ${p.status})</span></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <strong>${fmt(p.totalAmount)}</strong>
+        ${due>0 ? `<span class="amber">Due ${fmt(due)}</span>` : ''}
+        <button class="btn btn-r" onclick="deletePurchase('${p.id}')">Del</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="muted">No purchases.</div>';
+}
+
+renderAll();
+</script>
+</body>
+</html>
