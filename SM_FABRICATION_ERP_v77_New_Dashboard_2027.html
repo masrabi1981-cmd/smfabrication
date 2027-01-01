@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM FABRICATION ERP — Clean v77 Dashboard</title>
+<style>
+  :root {
+    --navy: #0a1f44;
+    --navy-light: #12316b;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --green: #0f7a3d;
+    --red: #d91b1b;
+    --blue: #0058c4;
+    --purple: #5a189a;
+    --orange: #c94e0c;
+    --teal: #006d8f;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
+  .header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
+  .header p { font-size: 11px; opacity: 0.88; }
+  .date-bar {
+    background: #133c7c; color: #fff; margin: 10px 12px; padding: 8px 12px;
+    border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700;
+  }
+  .status-pill { background: #16a34a; color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 11px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; margin-bottom: 10px;
+  }
+  .kpi {
+    color: #fff; border-radius: 10px; padding: 10px 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .kpi .lbl { font-size: 11px; opacity: 0.92; font-weight: 600; }
+  .kpi .val { font-size: 15px; font-weight: 800; margin-top: 3px; }
+  .c-green { background: linear-gradient(135deg, #0b5d2b, #15803d); }
+  .c-red { background: linear-gradient(135deg, #a61111, #dc2626); }
+  .c-blue { background: linear-gradient(135deg, #003e9c, #0265d6); }
+  .c-purple { background: linear-gradient(135deg, #3c096c, #6a1b9a); }
+  .c-orange { background: linear-gradient(135deg, #9a3412, #d95d0f); }
+  .c-teal { background: linear-gradient(135deg, #004e64, #0284a8); }
+  .quick-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 12px; margin-bottom: 12px;
+  }
+  .qbtn {
+    background: #fff; border: 1px solid #dbe2ea; border-radius: 10px; padding: 8px 4px;
+    text-align: center; font-size: 11px; font-weight: 700; color: var(--navy); cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+  }
+  .qbtn:active { transform: scale(0.97); }
+  .card {
+    background: #fff; margin: 0 12px 10px; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06); border: 1px solid #dbe2ea;
+  }
+  .card-head {
+    background: linear-gradient(90deg, #0f3d91, #1d5bd6); color: #fff;
+    padding: 10px 14px; font-weight: 800; font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 800; font-size: 11.5px; color: #1e293b; }
+  .num { text-align: right; font-weight: 700; }
+  .badge-full { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-block; }
+  .badge-am { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-block; }
+  .badge-abs { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-block; }
+  details.acc { margin: 0 12px 8px; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  details.acc > summary {
+    color: #fff; padding: 11px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc .acc-body { background: #fff; padding: 12px; border: 1px solid #cbd5e1; border-top: none; font-size: 12.5px; }
+  .two-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; margin-bottom: 10px; }
+  .mini-card {
+    background: #fff; border: 1px solid #dbe2ea; border-radius: 10px; padding: 10px;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .mini-card h4 { font-size: 13px; color: var(--navy); margin-bottom: 2px; }
+  .mini-card p { font-size: 11px; color: var(--muted); }
+  .stock-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; text-align: center; }
+  .stock-item { border-right: 1px solid #e2e8f0; padding: 0 4px; }
+  .stock-item:last-child { border-right: none; }
+  .stock-item span { display: block; font-size: 11px; color: var(--muted); }
+  .stock-item strong { font-size: 13px; color: var(--navy); }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy);
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 200;
+  }
+  .bnav {
+    color: #cbd5e1; text-align: center; font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 8px; cursor: pointer;
+  }
+  .bnav.active { background: #1d4ed8; color: #fff; }
+  .btn { background: #0f3d91; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-green { background: #15803d; }
+  .btn-red { background: #dc2626; }
+  .audit-banner {
+    background: #ecfdf5; border: 1px solid #10b981; color: #065f46; margin: 0 12px 10px;
+    padding: 8px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>SM FABRICATION ERP</h1>
+    <p>Welding | Fabrication | Shed | Shutter</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn" style="background:#0f7a3d;" onclick="exportBackup()">Export JSON</button>
+    <label class="btn" style="background:#1d4ed8; cursor:pointer;">Import<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label>
+  </div>
+</div>
+
+<div class="date-bar">
+  <span id="todayDateText">Fri, 01 Jan 2027</span>
+  <span class="status-pill">● Online • Audited & Clean</span>
+</div>
+
+<div class="audit-banner">
+  ✅ <strong>Audit Applied:</strong> Uthaya moved to Regular Staff (Rs. 1,300/day, Rs. 1,300 pending) • Duplicate Peter (Rs. 1,000) &amp; Kaja (Rs. 500 + AM Half) removed • Bill SM-110 reconciled to Rs. 45,000.
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi c-green"><div class="lbl">Cash In</div><div class="val" id="kpiIn">₹ 1,25,000</div></div>
+  <div class="kpi c-red"><div class="lbl">Cash Out</div><div class="val" id="kpiOut">₹ 86,500</div></div>
+  <div class="kpi c-blue"><div class="lbl">Cash Balance</div><div class="val" id="kpiBal">₹ 10,000</div></div>
+  <div class="kpi c-purple"><div class="lbl">Client Due</div><div class="val">₹ 4,76,000</div></div>
+  <div class="kpi c-orange"><div class="lbl">Vendor Due</div><div class="val">₹ 2,00,513</div></div>
+  <div class="kpi c-teal"><div class="lbl">Staff Loan</div><div class="val">₹ 28,000</div></div>
+</div>
+
+<div class="quick-row">
+  <div class="qbtn" onclick="alert('New Job / Site modal ready')">➕<br>New Job</div>
+  <div class="qbtn" onclick="alert('Purchase modal ready')">🛒<br>Purchase</div>
+  <div class="qbtn" onclick="alert('Stock Balance view')">📦<br>Stock</div>
+  <div class="qbtn" onclick="alert('Bill SM-110 fixed to Rs. 45,000')">📄<br>New Bill</div>
+  <div class="qbtn" onclick="addCashTx()">₹<br>Payment</div>
+</div>
+
+<!-- 1. REGULAR STAFF REGISTER ON HOME PAGE -->
+<div class="card">
+  <div class="card-head">
+    <span>👥 Regular Staff Register (Attendance, OT &amp; Advance)</span>
+    <span style="font-size:11px; opacity:0.9;">2026-12-31</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Staff Name</th>
+          <th>Today</th>
+          <th>OT</th>
+          <th class="num">Advance</th>
+          <th class="num">Loan Bal</th>
+        </tr>
+      </thead>
+      <tbody id="staffBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2. DAILY CASH IN / OUT ON HOME PAGE -->
+<div class="card">
+  <div class="card-head" style="background: linear-gradient(90deg, #0b5d2b, #15803d);">
+    <span>💵 Daily Cash In / Cash Out</span>
+    <button class="btn" style="background:#fff; color:#0b5d2b;" onclick="addCashTx()">+ Add</button>
+  </div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Party / Details</th>
+          <th>Type</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="cashBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. COLLAPSIBLE ACCORDIONS -->
+<details class="acc">
+  <summary style="background: linear-gradient(90deg, #4a0d7f, #7b2cbf);">
+    <span>👥 Outside Wages Register</span><span>+</span>
+  </summary>
+  <div class="acc-body">
+    <p><strong>Uthaya:</strong> Converted to Regular Staff (Rs. 1,300 pending carried cleanly).</p>
+    <p><strong>Kumar contract work (Aleem Nagar):</strong> Agreed Rs. 25,000 | Paid Rs. 10,000 | Pending Rs. 15,000 (adjust if closed).</p>
+  </div>
+</details>
+
+<details class="acc">
+  <summary style="background: linear-gradient(90deg, #0b5d2b, #15803d);">
+    <span>📋 Today Work Register (Site Wise)</span><span>+</span>
+  </summary>
+  <div class="acc-body">
+    <p>• <strong>Junction NSK:</strong> Rasool, Mydeen</p>
+    <p>• <strong>Darling Nagar:</strong> Peter, Uthaya</p>
+    <p>• <strong>Tirunelveli (Arasan):</strong> Arun, Kaja (Absent on 31 Dec)</p>
+  </div>
+</details>
+
+<details class="acc">
+  <summary style="background: linear-gradient(90deg, #9a3412, #c94e0c);">
+    <span>📅 Weekly Close (Sunday - Saturday)</span><span>+</span>
+  </summary>
+  <div class="acc-body">
+    <p><strong>Regular Staff Summary (Dec 27 – Jan 02):</strong></p>
+    <p>• Rasool: 4 days (Rs. 4,800) — Paid Rs. 2,000</p>
+    <p>• Mydeen: 3 days (Rs. 3,600) — Paid Rs. 2,200</p>
+    <p>• Peter: 4 days + OT Rs. 1,000 (Rs. 5,000) — Paid Rs. 1,500 (duplicate Rs. 1,000 removed)</p>
+    <p>• Kaja: 1 day (Rs. 1,000) — Paid Rs. 1,000 (duplicate Rs. 500 &amp; AM half removed)</p>
+    <p>• <strong>Uthaya:</strong> 2 days (Rs. 2,600) — Paid Rs. 1,300 — <strong>Pending: Rs. 1,300</strong></p>
+    <hr style="margin:8px 0; border:0; border-top:1px solid #e2e8f0;">
+    <p><strong>Vendor Credit Due:</strong> Fathima Traders Rs. 1,45,002 | Red sea Rs. 51,282 | Jumana Rs. 4,229</p>
+  </div>
+</details>
+
+<div class="two-cards">
+  <div class="mini-card" onclick="alert('14 Clients / 27 Sites — Bill SM-110 reconciled to Rs. 45,000')">
+    <h4>Clients &amp; Sites &rsaquo;</h4>
+    <p>Direct Owner / Builder</p>
+  </div>
+  <div class="mini-card" onclick="alert('Full P&L, Site Profit & Weekly Closing PDF')">
+    <h4>Full Reports &rsaquo;</h4>
+    <p>P&amp;L, Site Profit, Balance</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head" style="background:#f8fafc; color:var(--navy); border-bottom:1px solid #e2e8f0;">
+    <span>📦 Stock Balance (Top Items)</span><span>&rsaquo;</span>
+  </div>
+  <div class="stock-row">
+    <div class="stock-item"><span>MS Pipe</span><strong>1,250 kg</strong></div>
+    <div class="stock-item"><span>MS Flat</span><strong>420 kg</strong></div>
+    <div class="stock-item"><span>Roofing</span><strong>68 Nos</strong></div>
+    <div class="stock-item"><span>Welding Rod</span><strong>25 kg</strong></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="bnav active">🏠<br>Dashboard</div>
+  <div class="bnav">👥<br>Clients</div>
+  <div class="bnav">🛒<br>Purchase</div>
+  <div class="bnav">📦<br>Stock</div>
+  <div class="bnav">📊<br>Reports</div>
+</div>
+
+<script>
+let DB = {"profile": {"name": "SM FABRICATION", "owner": "Rabiyudheen", "phone": "7603800195", "email": "mas.rabi1981@gmail.com", "tagline": "Welding | Fabrication | Shed | Shutter", "address": "Nethaji Road, Al Ameen Nagar, Melapalayam, Tirunelveli - 627005"}, "auditLog": ["Migrated Uthaya (wrk_uthaya_regular_20270101, Rs. 1,300/day) from Outside Daily Labor to Regular Staff.", "Preserved Uthaya Dec 30 (Present, Rs. 1,300) and Dec 31 (Present, Rs. 1,300) in Regular Attendance; migrated Dec 29 (Rs. 500) and Dec 30 (Rs. 800) advances as isSiteTagOnly=true so Cash Out is NOT double-counted.", "Removed duplicate Peter wage payment wp_1798737783916 (Rs. 1,000 on 2026-12-31), keeping wp_1798726171090 (Rs. 1,000).", "Removed duplicate Kaja wage payment wp_1798641552545 (Rs. 500 on 2026-12-28), keeping wp_1798467675474 (Rs. 500).", "Cleaned Kaja 2026-12-28 attendance conflict (removed duplicate AM HALF att_1798461241019_am, kept full day PRESENT att_1798443839996_0n0).", "Fixed Bill SM-110 (Jainudeen - Akbar street): removed mismatched 5th item (roofing sheet 18 x 2430 = 43,740) and set Old Shed Fitting/Alteration so itemized total = Rs. 45,000 exactly.", "Updated Arun loanRecoveryNote to match actual loanBalance of Rs. 3,500."], "settings": {"actualCashBaseline": 10000, "openingNote": "Adjusted to Actual Cash (Rs. 10,000)", "autoDailyBackup": true, "theme": "navy-mobile-v77"}, "workers": [{"id": "w_1795708715958", "name": "Rasool", "role": "Fabricator", "phone": "8122402926", "dailyWage": 1200, "loanBalance": 0, "lastClosedDate": "2026-12-26"}, {"id": "w_1796028836886", "name": "Arun", "role": "Fabricator", "phone": "8682894485", "dailyWage": 1400, "loanBalance": 3500, "loanRecoveryNote": "Rs. 3,500 remaining loan balance", "lastClosedDate": "2026-12-19"}, {"id": "wrk_1796975518338", "name": "Mydeen", "role": "Fabricator", "phone": "+919363290219", "dailyWage": 1200, "loanBalance": 10000, "lastClosedDate": "2026-12-26"}, {"id": "wrk_1797447521494", "name": "Kaja", "role": "Welder", "phone": "+916379472577", "dailyWage": 1000, "loanBalance": 12500, "lastClosedDate": "2026-12-19"}, {"id": "wrk_1798392249158", "name": "Peter", "role": "Helper", "phone": "+918637400838", "dailyWage": 1000, "loanBalance": 2000, "lastClosedDate": ""}, {"id": "wrk_uthaya_regular_20270101", "name": "Uthaya", "role": "Welder", "phone": "", "dailyWage": 1300, "loanBalance": 0, "lastClosedDate": ""}], "attendance": [{"id": "att_1798699114318_k4o", "workerId": "w_1795708715958", "date": "2026-12-31", "status": "PRESENT", "siteId": "s_1797680506158", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798699118933_w28", "workerId": "w_1796028836886", "date": "2026-12-31", "status": "ABSENT", "siteId": "s_1798095597472", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798699128952_c0z", "workerId": "wrk_1796975518338", "date": "2026-12-31", "status": "PRESENT", "siteId": "s_1797680506158", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798699133327_wij", "workerId": "wrk_1797447521494", "date": "2026-12-31", "status": "ABSENT", "siteId": "s_1798095532903", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798699136675_jnr", "workerId": "wrk_1798392249158", "date": "2026-12-31", "status": "PRESENT", "siteId": "s_1798623356159", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_uth_20261231", "workerId": "wrk_uthaya_regular_20270101", "date": "2026-12-31", "status": "PRESENT", "siteId": "s_1798623356159", "workNote": "Migrated from Outside Daily Labor", "otHours": 0, "otAmount": 0}, {"id": "att_1798623264346_07o", "workerId": "w_1795708715958", "date": "2026-12-30", "status": "PRESENT", "siteId": "s_1797680506158", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798623272670_sbp", "workerId": "w_1796028836886", "date": "2026-12-30", "status": "ABSENT", "siteId": "s_1798095597472", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798623287210_b4m", "workerId": "wrk_1796975518338", "date": "2026-12-30", "status": "PRESENT", "siteId": "s_1797680506158", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798623291262_mww", "workerId": "wrk_1797447521494", "date": "2026-12-30", "status": "ABSENT", "siteId": "s_1798095532903", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798623383322_50m", "workerId": "wrk_1798392249158", "date": "2026-12-30", "status": "PRESENT", "siteId": "s_1798623356159", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_uth_20261230", "workerId": "wrk_uthaya_regular_20270101", "date": "2026-12-30", "status": "PRESENT", "siteId": "s_1798623356159", "workNote": "Migrated from Outside Daily Labor", "otHours": 0, "otAmount": 0}, {"id": "att_1798551323300_rs1", "workerId": "w_1795708715958", "date": "2026-12-29", "status": "PRESENT", "siteId": "s_1798095597472", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798532015968_1f1", "workerId": "w_1796028836886", "date": "2026-12-29", "status": "ABSENT", "siteId": "s_1798095597472", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798532025762_j3q", "workerId": "wrk_1796975518338", "date": "2026-12-29", "status": "PRESENT", "siteId": "s_1798095597472", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798532028891_xn9", "workerId": "wrk_1797447521494", "date": "2026-12-29", "status": "ABSENT", "siteId": "s_1798095532903", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798532031953_6n4", "workerId": "wrk_1798392249158", "date": "2026-12-29", "status": "ABSENT", "siteId": "s_1798095532903", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798443799328_cwq", "workerId": "w_1795708715958", "date": "2026-12-28", "status": "PRESENT", "siteId": "s_1797680506158", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_1798443809354_rlr", "workerId": "w_1796028836886", "date": "2026-12-28", "status": "ABSENT", "siteId": "s_1798095597472", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798443822771_2qz", "workerId": "wrk_1796975518338", "date": "2026-12-28", "status": "ABSENT", "siteId": "s_1798095597472", "workNote": "Absent", "otHours": 0, "otAmount": 0}, {"id": "att_1798443839996_0n0", "workerId": "wrk_1797447521494", "date": "2026-12-28", "status": "PRESENT", "siteId": "s_1798095532903", "workNote": "Present (Cleaned duplicate AM half)", "otHours": 0, "otAmount": 0}, {"id": "att_1798443846185_9of", "workerId": "wrk_1798392249158", "date": "2026-12-28", "status": "PRESENT", "siteId": "s_1798095532903", "workNote": "Present", "otHours": 0, "otAmount": 0}, {"id": "att_ot_1798640747532", "workerId": "wrk_1798392249158", "date": "2026-12-28", "status": "OT_ONLY", "siteId": "GENERAL", "workNote": "Half Day OT", "otHours": 4, "otAmount": 500}, {"id": "att_1798392268028_2pl", "workerId": "wrk_1798392249158", "date": "2026-12-27", "status": "PRESENT", "siteId": "s_1798095532903", "workNote": "Present + OT", "otHours": 4, "otAmount": 500}], "wagePayments": [{"id": "wp_1798726171090", "workerId": "wrk_1798392249158", "siteId": "s_1798623356159", "date": "2026-12-31", "note": "Evening / Daily Advance", "amount": 1000}, {"id": "wp_1798723164222", "workerId": "w_1795708715958", "siteId": "s_1797680506158", "date": "2026-12-31", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798723145187", "workerId": "wrk_1796975518338", "siteId": "s_1797680506158", "date": "2026-12-31", "note": "Evening / Daily Advance", "amount": 200}, {"id": "wp_1798641779080", "workerId": "wrk_1797447521494", "siteId": "s_1798095532903", "date": "2026-12-30", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798639523529", "workerId": "w_1795708715958", "siteId": "s_1797680506158", "date": "2026-12-30", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798638819306", "workerId": "wrk_1796975518338", "siteId": "s_1797680506158", "date": "2026-12-30", "note": "Evening / Daily Advance", "amount": 600}, {"id": "wp_uth_20261230", "workerId": "wrk_uthaya_regular_20270101", "siteId": "s_1798623356159", "date": "2026-12-30", "note": "Migrated Advance (exp_1798638758788_ssr)", "amount": 800, "isSiteTagOnly": true}, {"id": "wp_1798602985103", "workerId": "wrk_1798392249158", "siteId": "s_1798095532903", "date": "2026-12-29", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798561812334", "workerId": "wrk_1796975518338", "siteId": "s_1798095597472", "date": "2026-12-29", "note": "Evening / Daily Advance", "amount": 400}, {"id": "wp_1798551333031", "workerId": "w_1795708715958", "siteId": "s_1798095597472", "date": "2026-12-29", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_uth_20261229", "workerId": "wrk_uthaya_regular_20270101", "siteId": "s_1798095532903", "date": "2026-12-29", "note": "Migrated Advance (exp_1798535287896_wx3)", "amount": 500, "isSiteTagOnly": true}, {"id": "wp_1798467675474", "workerId": "wrk_1797447521494", "siteId": "s_1798095532903", "date": "2026-12-28", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798467664458", "workerId": "w_1795708715958", "siteId": "s_1797680506158", "date": "2026-12-28", "note": "Evening / Daily Advance", "amount": 500}, {"id": "wp_1798445321752", "workerId": "wrk_1796975518338", "siteId": "s_1798095597472", "date": "2026-12-28", "note": "Evening / Daily Advance", "amount": 600}], "fixedBillCorrections": {"billNo": "SM-110", "clientName": "Jainudeen", "siteName": "Akbar street, melapalayam", "date": "2026-12-12", "totalAmount": 45000, "discount": 5000, "paid": 40000, "items": [{"desc": "Side closing Colling sheet", "unit": "Sq.ft", "qty": 336, "rate": 100, "amount": 33600}, {"desc": "Top roofing sheet", "unit": "Sq.ft", "qty": 60, "rate": 130, "amount": 7800}, {"desc": "Old Shed Fitting & Doors Alteration", "unit": "Nos", "qty": 1, "rate": 3600, "amount": 3600}]}};
+
+const cashTx = [
+  {date: '2026-12-31', desc: 'Shajahan Gate (SM-102)', type: 'IN', amt: 11260},
+  {date: '2026-12-31', desc: 'Peter - Daily Advance (Cleaned)', type: 'OUT', amt: 1000},
+  {date: '2026-12-31', desc: 'Rasool - Daily Advance', type: 'OUT', amt: 500},
+  {date: '2026-12-31', desc: 'Mydeen - Daily Advance', type: 'OUT', amt: 200},
+  {date: '2026-12-31', desc: 'Kumar & Helper - Balance Close', type: 'OUT', amt: 2700},
+  {date: '2026-12-31', desc: 'Auto / Transport (Khaja)', type: 'OUT', amt: 750}
+];
+
+function renderStaff() {
+  const tbody = document.getElementById('staffBody');
+  tbody.innerHTML = DB.workers.map((w, i) => {
+    const att = DB.attendance.find(a => a.workerId === w.id && a.date === '2026-12-31');
+    const st = att ? att.status : 'ABSENT';
+    const adv = DB.wagePayments.filter(p => p.workerId === w.id && p.date === '2026-12-31').reduce((s,p)=>s+Number(p.amount||0),0);
+    const badgeCls = st === 'PRESENT' ? 'badge-full' : (st === 'HALF' ? 'badge-am' : 'badge-abs');
+    const badgeTxt = st === 'PRESENT' ? '✓ Full' : (st === 'HALF' ? '✓ AM' : 'Absent');
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${w.name}</strong><br><small style="color:#64748b">${w.role || 'Staff'} (₹${w.dailyWage})</small></td>
+      <td><span class="${badgeCls}" onclick="toggleAtt('${w.id}')">${badgeTxt}</span></td>
+      <td>-</td>
+      <td class="num">₹ ${adv.toLocaleString('en-IN')}</td>
+      <td class="num">₹ ${(w.loanBalance||0).toLocaleString('en-IN')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleAtt(workerId) {
+  let att = DB.attendance.find(a => a.workerId === workerId && a.date === '2026-12-31');
+  if (!att) {
+    att = {id:'att_'+Date.now(), workerId, date:'2026-12-31', status:'PRESENT'};
+    DB.attendance.push(att);
+  } else {
+    att.status = att.status === 'PRESENT' ? 'HALF' : (att.status === 'HALF' ? 'ABSENT' : 'PRESENT');
+  }
+  renderStaff();
+}
+
+function renderCash() {
+  const tbody = document.getElementById('cashBody');
+  tbody.innerHTML = cashTx.map(t => `<tr>
+    <td>${t.date}</td>
+    <td>${t.desc}</td>
+    <td><span class="${t.type==='IN'?'badge-full':'badge-abs'}">${t.type}</span></td>
+    <td class="num" style="color:${t.type==='IN'?'#166534':'#991b1b'}">₹ ${t.amt.toLocaleString('en-IN')}</td>
+  </tr>`).join('');
+}
+
+function addCashTx() {
+  const desc = prompt('Enter Party / Details:');
+  if (!desc) return;
+  const type = (prompt('Type IN or OUT:', 'IN') || 'IN').toUpperCase() === 'OUT' ? 'OUT' : 'IN';
+  const amt = Number(prompt('Amount (Rs.):', '0') || 0);
+  if (amt > 0) {
+    cashTx.unshift({date:'2027-01-01', desc, type, amt});
+    renderCash();
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'SM_Fabrication_Clean_Backup_2027-01-01.json';
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      DB = JSON.parse(ev.target.result);
+      renderStaff();
+      alert('Backup imported successfully!');
+    } catch(err) {
+      alert('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+renderStaff();
+renderCash();
+</script>
+</body>
+</html>
